@@ -35,6 +35,9 @@
     .signin { max-width: 490px; }
     .signin h2 { margin-bottom: 8px; }
     .signin p { margin-bottom: 15px; }
+    .remember { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .remember input { width: 1em; min-height: 0; margin: 0; accent-color: var(--gold); }
+    #device-note { font-size: .86rem; color: var(--subtle); margin: 7px 0; }
     label { display: block; color: #e0e8f7; font-weight: 690; font-size: .93rem; }
     .field { margin-top: 12px; }
     input { color: inherit; background: #111e32; border: 1px solid #5a7193; border-radius: 7px; font: inherit; min-height: 43px; padding: 7px 10px; width: 100%; }
@@ -100,9 +103,12 @@
 
     <section class="panel signin" id="signin" aria-labelledby="signin-title">
       <h2 id="signin-title">Start or reopen a room</h2>
-      <p>An instructor key is required. Students join with a room code and nickname.</p>
+      <p>Use the full instructor key the first time you sign in on this browser.</p>
       <form id="signin-form" autocomplete="off">
         <div class="field"><label for="instructor-key">Instructor key</label><input id="instructor-key" type="password" required autocomplete="off" spellcheck="false" autocapitalize="none"></div>
+        <label class="remember" id="remember-row"><input id="remember-device" type="checkbox">Remember this browser for 7 days</label>
+        <p id="device-note">On a personal device, set up <strong>peter</strong> as a shortcut.</p>
+        <button type="button" id="forget-device" class="quiet" hidden>Forget this browser</button>
         <div class="field"><label for="existing-code">Existing room code (optional)</label><input id="existing-code" class="code-input" maxlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="off" spellcheck="false" autocapitalize="characters"></div>
         <div class="actions"><button id="signin-submit" class="primary" type="submit">Create room</button></div>
       </form>
@@ -185,6 +191,8 @@
     const expiration = new Intl.DateTimeFormat('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
     const configuredOrigin = document.querySelector('meta[name="classroom-api-origin"]').content;
     const roomCodePattern = /^[A-Z0-9]{6}$/;
+    const shortcut = 'peter';
+    const encoder = new TextEncoder();
     const dialog = $('confirm-dialog');
     const roomActions = ['toggle-lock', 'copy-link', 'refresh', 'publish', 'hide-winners', 'clear-room', 'signout'];
     let key = '';
@@ -193,6 +201,54 @@
     let polling = null;
     let refreshTimer = null;
     let confirmation = null;
+    let rememberedDevice = null;
+
+    function deviceStore(operation) {
+      return new Promise((resolve, reject) => {
+        const open = indexedDB.open('mgt219-classroom-host', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('device');
+        open.onerror = () => reject(open.error);
+        open.onblocked = () => reject(new Error('Browser storage is busy.'));
+        open.onsuccess = () => {
+          const db = open.result;
+          const transaction = db.transaction('device', 'readwrite');
+          const request = operation(transaction.objectStore('device'));
+          transaction.oncomplete = () => { db.close(); resolve(request.result); };
+          transaction.onabort = () => { db.close(); reject(transaction.error); };
+        };
+      });
+    }
+
+    function showDevice(device) {
+      rememberedDevice = device && device.expiresAt > Date.now() ? device : null;
+      $('remember-row').hidden = Boolean(rememberedDevice);
+      $('forget-device').hidden = !rememberedDevice;
+      $('device-note').textContent = rememberedDevice
+        ? 'This browser is ready. Enter peter to open a room.'
+        : 'On a personal device, set up peter as a shortcut.';
+    }
+
+    const encode64 = data => btoa(String.fromCharCode(...new Uint8Array(data)))
+      .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+
+    async function authorize(token, method, path) {
+      if (typeof token === 'string') return `Bearer ${token}`;
+      if (token.expiresAt <= Date.now()) throw new Error('This browser’s authorization expired. Use the full instructor key.');
+      const timestamp = Date.now();
+      const payload = encoder.encode(`classroom-host-v1\n${method}\n${path}\n${timestamp}\n${token.certificate}`);
+      const signature = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, token.privateKey, payload);
+      return `Device ${token.certificate}:${timestamp}:${encode64(signature)}`;
+    }
+
+    async function rememberBrowser(fullKey) {
+      const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+      const publicKey = encode64(await crypto.subtle.exportKey('raw', pair.publicKey));
+      const { certificate, expiresAt } = await request('/api/admin/device', { method: 'POST', token: fullKey, body: { publicKey } });
+      if (typeof certificate !== 'string' || !Number.isFinite(expiresAt)) throw new Error('The classroom server did not authorize this browser.');
+      const device = { certificate, expiresAt, privateKey: pair.privateKey };
+      await deviceStore(store => store.put(device, 'host'));
+      showDevice(device);
+    }
 
     function apiURL(path) {
       if (configuredOrigin === '__CLASSROOM_' + 'API_ORIGIN__') {
@@ -206,14 +262,15 @@
       return url;
     }
 
-    async function request(path, { method = 'GET', token = key, signal } = {}) {
+    async function request(path, { method = 'GET', token = key, body, signal } = {}) {
       let response;
       const endpoint = apiURL(path);
       const timeout = AbortSignal.timeout(10000);
+      const headers = { Accept: 'application/json', Authorization: await authorize(token, method, endpoint.pathname) };
+      if (body) headers['Content-Type'] = 'application/json';
       try {
         response = await fetch(endpoint, {
-          method,
-          headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+          method, headers, body: body === undefined ? undefined : JSON.stringify(body),
           cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
           signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         });
@@ -227,7 +284,7 @@
         error.status = response.status;
         throw error;
       }
-      if (!payload || !roomCodePattern.test(payload.code) || !['open', 'locked'].includes(payload.state) || !Array.isArray(payload.players) || !Array.isArray(payload.leaders)) {
+      if (path !== '/api/admin/device' && (!payload || !roomCodePattern.test(payload.code) || !['open', 'locked'].includes(payload.state) || !Array.isArray(payload.players) || !Array.isArray(payload.leaders))) {
         throw new Error('The classroom server returned an unexpected room response.');
       }
       return payload;
@@ -247,6 +304,8 @@
       $('signin-submit').disabled = busy;
       $('instructor-key').disabled = busy;
       $('existing-code').disabled = busy;
+      $('remember-device').disabled = busy;
+      $('forget-device').disabled = busy;
       $('dashboard').setAttribute('aria-busy', String(busy));
       for (const id of roomActions) $(id).disabled = busy;
       if (room && !busy) $('publish').disabled = !room.completedAttempts;
@@ -333,7 +392,7 @@
     }
 
     function handleRoomError(error) {
-      if (error.status === 401 || error.status === 403) signOut('Enter a valid instructor key to continue.');
+      if (error.status === 401 || error.status === 403) signOut(error.message || 'Enter a valid instructor key to continue.');
       else if (error.status === 404 || error.status === 410) signOut('This room is unavailable or has expired.');
       else message(error.message, true);
     }
@@ -392,22 +451,55 @@
     $('existing-code').addEventListener('input', () => {
       $('signin-submit').textContent = $('existing-code').value.trim() ? 'Open room' : 'Create room';
     });
+    const loadedDevice = deviceStore(store => store.get('host')).then(showDevice, () => {});
+    $('forget-device').addEventListener('click', async () => {
+      setBusy(true);
+      try {
+        await deviceStore(store => store.delete('host'));
+        showDevice(null);
+        message('This browser has been forgotten.');
+      } catch {
+        message('Could not clear the browser shortcut. Try again.', true);
+      } finally {
+        setBusy(false);
+      }
+    });
     $('signin-form').addEventListener('submit', async event => {
       event.preventDefault();
       if (busy) return;
       const savedKey = $('instructor-key').value.trim();
       const code = $('existing-code').value.trim().toUpperCase();
+      const remember = $('remember-device').checked && !$('remember-row').hidden;
       if (!savedKey || (code && !roomCodePattern.test(code))) return;
       $('instructor-key').value = '';
       setBusy(true);
       message();
       try {
+        let authorization = savedKey;
+        if (savedKey === shortcut) {
+          await loadedDevice;
+          if (!rememberedDevice || rememberedDevice.expiresAt <= Date.now()) {
+            showDevice(null);
+            message('Enter the full instructor key, then select Remember this browser.', true);
+            return;
+          }
+          authorization = rememberedDevice;
+        }
         const data = code
-          ? await request(adminPath(code), {token: savedKey})
-          : await request('/api/rooms', {method: 'POST', token: savedKey});
-        key = savedKey;
+          ? await request(adminPath(code), {token: authorization})
+          : await request('/api/rooms', {method: 'POST', token: authorization});
+        key = authorization;
         show(data, true);
         startPolling();
+        if (remember && savedKey !== shortcut) {
+          try {
+            await rememberBrowser(savedKey);
+            key = rememberedDevice ?? key;
+            message('Browser saved. Use peter next time.');
+          } catch {
+            message('Room is open. This browser could not save the peter shortcut.', true);
+          }
+        }
       } catch (error) {
         handleRoomError(error);
       } finally {
