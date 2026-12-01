@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Help Peter make three retirement allocation decisions in a one-minute MGT 219 game.">
+  <meta name="description" content="Help Peter make four retirement allocation decisions in a one-minute MGT 219 game.">
   <meta name="theme-color" content="#111c30">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://mgt219-classroom-scores.valid-lion-7849.chatgpt.site; base-uri 'none'; form-action 'none'">
   <title>Peter’s Retirement Quest · MGT 219</title>
   <style>
     :root {
@@ -33,7 +33,8 @@
         #111c30;
     }
 
-    button { font: inherit; cursor: pointer; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
     button:disabled { cursor: default; }
     :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     h1, h2, h3, p, ol { margin: 0; }
@@ -43,7 +44,7 @@
     .score { color: var(--gold); font-size: .93rem; font-weight: 800; white-space: nowrap; }
     h1 { font-size: clamp(1.78rem, 7vw, 2.85rem); line-height: 1.06; letter-spacing: -.05em; margin: 10px 0 17px; }
 
-    .route { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 0; list-style: none; margin-bottom: 12px; }
+    .route { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; padding: 0; list-style: none; margin-bottom: 12px; }
     .route li {
       display: flex; align-items: center; gap: 6px; min-height: 41px;
       border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
@@ -55,6 +56,30 @@
     .route li[aria-current] span, .route li[data-cleared="true"] span { color: inherit; }
 
     .board { overflow: hidden; background: var(--panel); border: 1px solid var(--border); border-radius: 17px; box-shadow: 0 14px 35px #07101f70; }
+    .lobby, .release { padding: 17px; }
+    .lobby-intro { margin: 8px 0 13px; color: #e0e8f7; font-size: .92rem; line-height: 1.5; }
+    .beginner { display: grid; gap: 4px; margin: 0 0 15px; padding: 10px 12px; color: #e0e8f7; background: #233650; border-radius: 8px; font-size: .87rem; line-height: 1.45; }
+    .beginner strong { color: var(--mint); }
+    .lobby-fields { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1fr); gap: 9px; }
+    .lobby-fields label { display: grid; align-content: start; gap: 4px; color: #e0e8f7; font-size: .84rem; font-weight: 700; }
+    .lobby-fields input { width: 100%; min-height: 43px; padding: 7px 9px; border: 1px solid #697f9e; border-radius: 8px; background: #111c30; color: #f5f8ff; }
+    .lobby-fields input::placeholder { color: #a1b2cb; }
+    #room-code { text-transform: uppercase; font: 750 .96rem ui-monospace, monospace; letter-spacing: .055em; }
+    .room-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 11px; }
+    .secondary { min-height: 42px; padding: 8px 12px; border: 1px solid #697f9e; border-radius: 8px; background: #243751; color: #f4f7ff; font-size: .89rem; font-weight: 750; }
+    .secondary:hover { border-color: var(--gold); }
+    .primary:disabled, .secondary:disabled { opacity: .69; }
+    .room-status { margin: 8px 0 0; color: var(--subtle); font-size: .86rem; line-height: 1.45; }
+    .room-status:empty { display: none; }
+    .room-status[data-error="true"] { color: var(--orange); }
+    .classroom-entry { margin-bottom: 14px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #182740; text-align: left; }
+    .classroom-entry .room-status { margin-top: 0; }
+    .classroom-entry .room-actions { margin-top: 7px; }
+    .release { margin-top: 12px; }
+    .winners { padding-left: 24px; margin-top: 10px; color: #e0e8f7; }
+    .winners li { padding: 5px 0; }
+    .winners li::marker { color: var(--gold); }
+    .winners strong { color: var(--mint); overflow-wrap: anywhere; }
     .scene {
       display: grid; grid-template-columns: 75px minmax(0, 1fr); align-items: center; gap: 14px;
       padding: 14px 17px; min-height: 103px; border-bottom: 1px solid var(--border);
@@ -62,6 +87,7 @@
     }
     .scene[data-stage="1"] { background: linear-gradient(115deg, #233e4d, #253954 56%, #263855); }
     .scene[data-stage="2"] { background: linear-gradient(115deg, #35405c, #27354c 58%, #353352); }
+    .scene[data-stage="3"] { background: linear-gradient(115deg, #2f4159, #21394f 58%, #38405b); }
     #peter {
       display: block; width: 75px; height: 75px; border: 1px solid #e2b971;
       border-radius: 12px; image-rendering: pixelated; background: #e9aa60;
@@ -150,18 +176,43 @@
 <body>
   <main class="wrap">
     <div class="hud">
-      <p>MGT 219 · 3 missions · ~60 seconds</p>
-      <div class="score" id="score" aria-live="polite">★ 0 / 3</div>
+      <p>MGT 219 · 4 missions · ~60 seconds</p>
+      <div class="score" id="score" aria-live="polite" hidden>★ 0 / 4</div>
     </div>
     <h1>Peter’s Retirement Quest</h1>
 
-    <ol class="route" aria-label="Mission progress">
-      <li aria-current="step"><span>1</span> Paycheck</li>
-      <li><span>2</span> Budget cut</li>
-      <li><span>3</span> Cash reserve</li>
+    <section class="board lobby" id="lobby" aria-labelledby="lobby-title">
+      <h2 id="lobby-title" tabindex="-1">Help Peter plan for retirement</h2>
+      <p class="lobby-intro">Peter splits his savings between two accounts that hold the same kind of investment.</p>
+      <div class="beginner">
+        <p><strong>401(k).</strong> A workplace retirement account. An employer may add a match.</p>
+        <p><strong>Taxable account.</strong> A brokerage account Peter can use when he needs cash.</p>
+        <p><strong>Liquidity</strong> means accessible cash. A <strong>shortfall</strong> means missing retirement spending.</p>
+      </div>
+      <form id="room-form" novalidate>
+        <div class="lobby-fields">
+          <label for="room-code">Class room code <input id="room-code" name="room" type="text" maxlength="6" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="6 characters"></label>
+          <label for="nickname">Nickname (optional) <input id="nickname" name="nickname" type="text" maxlength="48" autocomplete="off" spellcheck="false" placeholder="e.g. Quokka" aria-describedby="nickname-hint"></label>
+        </div>
+        <p class="room-status" id="nickname-hint">Up to 24 characters. Published winners appear by nickname.</p>
+        <div class="room-actions">
+          <button class="primary" type="submit" id="join">Join class game</button>
+          <button class="secondary" type="button" id="practice">Play practice</button>
+          <button class="secondary" type="button" id="lobby-winners" hidden>Class results</button>
+        </div>
+      </form>
+      <p class="room-status" id="lobby-status" role="status"></p>
+      <noscript><p class="room-status">Turn on JavaScript to play.</p></noscript>
+    </section>
+
+    <ol class="route" id="route" aria-label="Mission progress" hidden>
+      <li aria-current="step"><span>1</span> Accounts</li>
+      <li><span>2</span> Paycheck</li>
+      <li><span>3</span> Budget cut</li>
+      <li><span>4</span> Liquidity</li>
     </ol>
 
-    <section class="board" id="play" aria-labelledby="mission-title">
+    <section class="board" id="play" aria-labelledby="mission-title" hidden>
       <div class="scene" id="scene" data-stage="0">
         <canvas id="peter" width="32" height="32" aria-hidden="true"></canvas>
         <div>
@@ -187,6 +238,13 @@
       <h2 id="finish-title" tabindex="-1">Peter’s plan is ready</h2>
       <p class="final-score" id="final-score"></p>
       <ul class="recap" id="recap"></ul>
+      <div class="classroom-entry" id="room-entry" hidden>
+        <p class="room-status" id="result-status" role="status"></p>
+        <div class="room-actions">
+          <button class="secondary" id="retry-result" type="button" hidden>Retry submission</button>
+          <button class="secondary" id="room-winners" type="button">Class results</button>
+        </div>
+      </div>
       <details class="experiment" id="experiment">
         <summary>Run a budget experiment</summary>
         <div class="experiment-body">
@@ -197,6 +255,14 @@
         </div>
       </details>
       <button class="primary" id="restart" type="button">Play again</button>
+      <button class="secondary" id="leave" type="button">Back to lobby</button>
+    </section>
+
+    <section class="board release" id="winners" aria-labelledby="winners-title" hidden>
+      <h2 id="winners-title" tabindex="-1">Class challenge winners</h2>
+      <p class="room-status" id="release-status" role="status"></p>
+      <ol class="winners" id="winner-list"></ol>
+      <div class="room-actions"><button type="button" class="secondary" id="close-winners">Close results</button></div>
     </section>
 
     <details class="method">
@@ -238,13 +304,27 @@
 
     const missions = [
       {
-        title: 'Find Peter’s 401(k) deposit',
-        speech: `I save ${money.format(caseData.baseBudget)} a month from take-home pay. ${caseData.baseShare}% goes toward my 401(k), and my working tax rate is ${caseData.workTax * 100}%.`,
-        prompt: 'How much goes into Peter’s 401(k) before the employer match?',
-        options: [takeHomeCost, employeeContribution, employeeContribution + caseData.monthlyMatch],
+        id: 'account-access',
+        title: 'Set up a cash reserve',
+        speech: 'At age 40, I may need cash before I retire.',
+        prompt: 'Which account counts toward Peter’s cash reserve in this model?',
+        options: ['401(k)', 'Taxable account', 'Employer match'],
+        choices: ['401k', 'brokerage', 'match'],
         correct: 1,
+        explanation: 'The model checks cash Peter could take from his taxable account after taxes. The 401(k) and its employer match are for retirement in this case.',
       },
       {
+        id: 'paycheck',
+        title: 'Find Peter’s 401(k) deposit',
+        speech: `I put ${caseData.baseShare}% of my ${money.format(caseData.baseBudget)} take-home savings toward the 401(k). The tax rate is ${caseData.workTax * 100}%.`,
+        prompt: 'How much goes into Peter’s 401(k) before the employer match?',
+        options: [takeHomeCost, employeeContribution, employeeContribution + caseData.monthlyMatch],
+        choices: ['take-home', 'gross', 'gross-plus-match'],
+        correct: 1,
+        explanation: `${money.format(takeHomeCost)} ÷ ${(1 - caseData.workTax).toFixed(2)} = ${cents.format(employeeContribution)} in employee contributions. The employer adds ${money.format(caseData.monthlyMatch)} separately.`,
+      },
+      {
+        id: 'budget-cut',
         title: 'Save the plan after a budget cut',
         speech: `My budget drops to ${money.format(caseData.reducedBudget)} a month. I need ${money.format(caseData.liquidityDollars)} after tax in my taxable account at age ${caseData.liquidityAge} on at least 95% of paths.`,
         prompt: 'Which eligible 401(k) / taxable split has the lowest shortfall rate?',
@@ -252,6 +332,7 @@
         shares: [50, 60, 70],
       },
       {
+        id: 'liquidity-target',
         title: 'Clear a tougher liquidity target',
         speech: `I still save ${money.format(caseData.reducedBudget)} a month. This time I need the same cash reserve on at least 99% of paths.`,
         prompt: 'Which 401(k) / taxable split now has the lowest eligible shortfall rate?',
@@ -260,11 +341,14 @@
       },
     ];
 
-    for (const mission of missions.slice(1)) {
+    const allocationMissions = missions.filter(mission => mission.shares);
+    const [budgetMission, liquidityMission] = allocationMissions;
+    for (const mission of allocationMissions) {
       mission.minimumHits = Math.ceil(mission.minimum * caseData.paths);
       mission.best = caseData.candidates.filter(row => row.liquid >= mission.minimumHits)
         .sort((a, b) => a.shortfall - b.shortfall || b.median - a.median)[0];
       mission.options = mission.shares.map(share => caseData.candidates.find(row => row.share === share));
+      mission.choices = mission.shares.map(String);
       mission.correct = mission.options.indexOf(mission.best);
     }
 
@@ -272,6 +356,193 @@
     let active = 0;
     let score = 0;
     let answered = false;
+    let answers = {};
+    let player = null;
+    let joinedPlayer = null;
+    let joinRequest = null;
+    let result = null;
+    let resultsRequest = null;
+
+    const roomCodeRule = /^[A-HJ-NP-Z2-9]{6}$/;
+    const apiSetting = 'https://mgt219-classroom-scores.valid-lion-7849.chatgpt.site';
+    const apiOrigin = /^https?:\/\/[^/]+$/.test(apiSetting) ? apiSetting : '';
+    const readCode = () => byId('room-code').value.trim().toUpperCase();
+    const readAlias = () => byId('nickname').value.normalize('NFKC').trim().replace(/ +/g, ' ');
+
+    function setStatus(id, message = '', isError = false) {
+      const status = byId(id);
+      status.textContent = message;
+      status.dataset.error = String(isError);
+    }
+
+    async function roomRequest(code, endpoint = '', options = {}) {
+      const { body, playerToken } = options;
+      const headers = { Accept: 'application/json' };
+      if (body) headers['Content-Type'] = 'application/json';
+      if (playerToken) headers.Authorization = `Bearer ${playerToken}`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 7000);
+      try {
+        const response = await fetch(`${apiOrigin}/api/rooms/${code}${endpoint}`, {
+          method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined,
+          credentials: 'omit', cache: 'no-store', redirect: 'error', signal: controller.signal,
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error?.message || 'The room is temporarily unavailable.', { cause: data.error?.code });
+        return data;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function explainRoomError(error, fallback) {
+      const code = error.cause;
+      if (code === 'ROOM_NOT_FOUND') return 'Room not found. Check the code or play practice.';
+      if (code === 'ROOM_LOCKED') return 'This room is closed to new players. You can still play practice.';
+      if (code === 'INVALID_NICKNAME') return 'Use up to 24 letters, numbers, spaces, or simple punctuation.';
+      if (code === 'NICKNAME_TAKEN') return 'That nickname is in use. Pick another or leave it blank.';
+      if (code === 'ROOM_FULL') return 'This room is full. You can still play practice.';
+      if (code === 'PLAYER_SESSION_INVALID') return 'This play session ended. Back in the lobby, you can rejoin the room.';
+      if (code === 'ATTEMPT_LIMIT') return 'You reached this room’s attempt limit.';
+      return fallback;
+    }
+
+    function setLobbyActions() {
+      byId('lobby-winners').hidden = !apiOrigin || !roomCodeRule.test(readCode());
+    }
+
+    function start(nextPlayer) {
+      player = nextPlayer;
+      score = 0;
+      answers = {};
+      result = null;
+      byId('lobby').hidden = true;
+      byId('winners').hidden = true;
+      byId('route').hidden = false;
+      byId('score').hidden = false;
+      byId('score').textContent = `★ ${score} / ${missions.length}`;
+      renderMission(0);
+    }
+
+    function showLobby() {
+      player = null;
+      result = null;
+      byId('finish').hidden = true;
+      byId('play').hidden = true;
+      byId('route').hidden = true;
+      byId('score').hidden = true;
+      byId('winners').hidden = true;
+      byId('lobby').hidden = false;
+      setStatus('lobby-status');
+      byId('lobby-title').focus();
+    }
+
+    async function joinRoom(event) {
+      event.preventDefault();
+      const code = readCode();
+      const nickname = readAlias();
+      if (!roomCodeRule.test(code)) {
+        setStatus('lobby-status', 'Enter the 6-character code shown in class.', true);
+        byId('room-code').focus();
+        return;
+      }
+      if (!apiOrigin) {
+        setStatus('lobby-status', 'Class rooms are unavailable here. You can still play practice.', true);
+        return;
+      }
+      if (joinedPlayer?.code === code && (!nickname || joinedPlayer.nickname === nickname)) {
+        start(joinedPlayer);
+        return;
+      }
+      if (!joinRequest || joinRequest.code !== code || joinRequest.nickname !== nickname) {
+        joinRequest = { code, nickname, joinId: crypto.randomUUID() };
+      }
+      const request = joinRequest;
+      for (const id of ['join', 'practice', 'room-code', 'nickname']) byId(id).disabled = true;
+      byId('winners').hidden = true;
+      setStatus('lobby-status', 'Joining room…');
+      try {
+        const joined = await roomRequest(code, '/join', { body: { nickname, joinId: request.joinId } });
+        joinedPlayer = { code, nickname: joined.nickname, token: joined.playerToken };
+        joinRequest = null;
+        byId('nickname').value = '';
+        const shareUrl = new URL(location.href);
+        shareUrl.searchParams.set('room', code);
+        history.replaceState(null, '', shareUrl);
+        start(joinedPlayer);
+      } catch (error) {
+        setStatus('lobby-status', explainRoomError(error, 'Could not reach the room. Try again or play practice.'), true);
+      } finally {
+        for (const id of ['join', 'practice', 'room-code', 'nickname']) byId(id).disabled = false;
+        setLobbyActions();
+      }
+    }
+
+    async function showWinners(code, opener) {
+      const request = { opener };
+      resultsRequest = request;
+      byId('winner-list').replaceChildren();
+      byId('winners').hidden = false;
+      byId('winners-title').focus();
+      setStatus('release-status', 'Checking class results…');
+      try {
+        const room = await roomRequest(code);
+        if (resultsRequest !== request || byId('winners').hidden) return;
+        const winners = room.resultsPublished && room.winners;
+        if (!winners) {
+          setStatus('release-status', 'Results will appear here when the instructor publishes them.');
+          return;
+        }
+        setStatus('release-status', winners.length ? `Room ${room.code}` : 'There are no eligible results in this room.');
+        const rows = winners.map(({ nickname, stars }) => {
+          const row = document.createElement('li');
+          const name = document.createElement('strong');
+          name.textContent = nickname;
+          const tally = document.createElement('span');
+          tally.textContent = ` · ${stars} of ${room.maxStars} stars`;
+          row.replaceChildren(name, tally);
+          return row;
+        });
+        byId('winner-list').replaceChildren(...rows);
+      } catch (error) {
+        if (resultsRequest === request && !byId('winners').hidden) {
+          setStatus('release-status', explainRoomError(error, 'Could not load results. Close and try again.'), true);
+        }
+      }
+    }
+
+    async function submitResult(entry) {
+      if (entry.saving || entry.saved) return;
+      entry.saving = true;
+      byId('retry-result').hidden = true;
+      byId('restart').disabled = true;
+      byId('leave').disabled = true;
+      setStatus('result-status', 'Saving your class result…');
+      try {
+        const submitted = await roomRequest(entry.player.code, '/attempts', {
+          playerToken: entry.player.token,
+          body: { attemptId: entry.attemptId, answers: entry.answers },
+        });
+        entry.saved = true;
+        if (entry !== result) return;
+        byId('stars').textContent = '★'.repeat(submitted.stars) + '☆'.repeat(submitted.maxStars - submitted.stars);
+        byId('final-score').textContent = `${submitted.stars} of ${submitted.maxStars} stars earned`;
+        setStatus('result-status', `Saved as ${entry.player.nickname} · best ${submitted.bestStars}/${submitted.maxStars} stars.`);
+      } catch (error) {
+        if (entry !== result) return;
+        const code = error.cause;
+        const terminal = ['PLAYER_SESSION_INVALID', 'ATTEMPT_LIMIT', 'ROOM_NOT_FOUND', 'ROOM_LOCKED'].includes(code);
+        if (code === 'PLAYER_SESSION_INVALID' || code === 'ROOM_NOT_FOUND') joinedPlayer = null;
+        byId('retry-result').hidden = terminal;
+        setStatus('result-status', explainRoomError(error, 'Result could not be saved. Try submitting again.'), true);
+      } finally {
+        entry.saving = false;
+        if (entry === result) {
+          byId('restart').disabled = false;
+          byId('leave').disabled = false;
+        }
+      }
+    }
 
     function drawPeter(reaction = 'neutral') {
       const c = byId('peter').getContext('2d');
@@ -333,8 +604,8 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'choice';
-        const label = typeof option === 'number' ? cents.format(option) : split(option);
-        const metrics = typeof option === 'number' ? '' : `${percentage(option.liquid)} liquid · ${percentage(option.shortfall)} shortfall`;
+        const label = mission.shares ? split(option) : typeof option === 'number' ? cents.format(option) : option;
+        const metrics = mission.shares ? `${percentage(option.liquid)} liquid · ${percentage(option.shortfall)} shortfall` : '';
         button.innerHTML = `<span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span><span class="choice-name">${label}</span><span class="choice-metrics">${metrics}</span>`;
         button.addEventListener('click', () => choose(i));
         return button;
@@ -346,6 +617,7 @@
       if (answered) return;
       answered = true;
       const mission = missions[active];
+      answers[mission.id] = mission.choices[index];
       const correct = index === mission.correct;
       if (correct) {
         score++;
@@ -357,7 +629,7 @@
         button.disabled = true;
         if (i === mission.correct) button.dataset.state = 'correct';
         else if (i === index) button.dataset.state = 'miss';
-        if (active > 0) {
+        if (mission.shares) {
           const pass = mission.options[i].liquid >= mission.minimumHits;
           const screen = `${Math.round(mission.minimum * 100)}%`;
           button.querySelector('.choice-metrics').insertAdjacentHTML('beforeend',
@@ -366,10 +638,8 @@
       });
 
       let heading = correct ? '+1 star · Peter clears the mission' : 'Peter can improve this choice';
-      let explanation;
-      if (active === 0) {
-        explanation = `${money.format(takeHomeCost)} ÷ ${(1 - caseData.workTax).toFixed(2)} = ${cents.format(employeeContribution)} in employee contributions. The employer adds ${money.format(caseData.monthlyMatch)} separately.`;
-      } else {
+      let explanation = mission.explanation;
+      if (mission.shares) {
         const selected = mission.options[index];
         const { best, minimumHits } = mission;
         if (selected.liquid < minimumHits) heading = 'Peter falls below the liquidity target';
@@ -395,7 +665,7 @@
       byId('experiment-results').innerHTML = compare.map(([budget, rows]) => {
         const row = rows.find(option => option.share === share);
         const hitRate = row.liquid / caseData.paths;
-        const pass = row.liquid >= missions[1].minimumHits;
+        const pass = row.liquid >= budgetMission.minimumHits;
         const fill = Math.min(100, Math.max(0, (hitRate - .85) / .15 * 100));
         return `<section class="experiment-case" data-pass="${pass}">
           <h3>${money.format(budget)}/month</h3>
@@ -418,9 +688,15 @@
       byId('finish-title').textContent = score === missions.length ? 'Peter’s plan is ready' : 'Peter adjusted his plan';
       byId('final-score').textContent = `${score} of ${missions.length} stars earned`;
       byId('recap').innerHTML = `
+        <li>Peter uses his <strong>taxable account</strong> for the age-40 cash reserve.</li>
         <li><strong>${cents.format(employeeContribution)}</strong> goes into Peter’s 401(k) before the employer match.</li>
-        <li><strong>${split(missions[1].best)}</strong> leads at ${money.format(caseData.reducedBudget)} with a 95% liquidity screen.</li>
-        <li><strong>${split(missions[2].best)}</strong> leads at the same budget with a 99% liquidity screen.</li>`;
+        <li><strong>${split(budgetMission.best)}</strong> leads at ${money.format(caseData.reducedBudget)} with a 95% liquidity screen.</li>
+        <li><strong>${split(liquidityMission.best)}</strong> leads at the same budget with a 99% liquidity screen.</li>`;
+      byId('room-entry').hidden = !player;
+      if (player) {
+        result = { player, answers: { ...answers }, attemptId: crypto.randomUUID() };
+        void submitResult(result);
+      }
       byId('experiment').open = false;
       renderExperiment(caseData.baseShare);
       byId('finish-title').focus();
@@ -431,11 +707,22 @@
       if (active + 1 === missions.length) finish();
       else renderMission(active + 1);
     });
-    byId('restart').addEventListener('click', () => {
-      score = 0;
-      byId('score').textContent = `★ 0 / ${missions.length}`;
-      renderMission(0);
+    byId('restart').addEventListener('click', () => start(player));
+    byId('leave').addEventListener('click', showLobby);
+    byId('room-form').addEventListener('submit', joinRoom);
+    byId('practice').addEventListener('click', () => start(null));
+    byId('room-code').addEventListener('input', () => {
+      setLobbyActions();
+      setStatus('lobby-status');
     });
+    byId('lobby-winners').addEventListener('click', event => void showWinners(readCode(), event.currentTarget));
+    byId('room-winners').addEventListener('click', event => void showWinners(player.code, event.currentTarget));
+    byId('close-winners').addEventListener('click', () => {
+      byId('winners').hidden = true;
+      resultsRequest?.opener.focus();
+      resultsRequest = null;
+    });
+    byId('retry-result').addEventListener('click', () => void submitResult(result));
     byId('experiment-options').replaceChildren(...caseData.baselineComparison.map(row => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -445,7 +732,9 @@
       return button;
     }));
     byId('method').textContent = `The game uses saved runs with ${counts.format(caseData.paths)} shared market paths, seed ${caseData.seed}, and ${caseData.monthsPerBlock}-month blocks. The source sample has ${counts.format(caseData.observations)} Shiller months from January 1926 through June 2026. Amounts use 2026 dollars. Shares refer to the take-home budget.`;
-    renderMission(0, false);
+    const roomParam = new URL(location.href).searchParams.get('room')?.trim().toUpperCase() || '';
+    if (roomCodeRule.test(roomParam)) byId('room-code').value = roomParam;
+    setLobbyActions();
   </script>
 </body>
 </html>
