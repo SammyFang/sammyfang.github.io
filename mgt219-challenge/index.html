@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A two-round MGT 219 challenge in retirement allocation, liquidity constraints, and simulation.">
+  <meta name="theme-color" content="#f2f5f3">
+  <title>Allocation Challenge | Retirement Decision Lab</title>
+  <style>
+:root {
+  font-family: 'DM Sans', Arial, sans-serif;
+  color: #142d2a;
+  background: #f2f5f3;
+  line-height: 1.5;
+  --ink: #142d2a;
+  --muted: #48625b;
+  --line: #d2e0db;
+  --green: #08685e;
+  --green-dark: #07574f;
+  --light: #e5f2ed;
+  --taxable: #b9cfd0;
+  --fail: #843b2d;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #087b71; outline-offset: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.masthead { background: #fff; border-bottom: 1px solid var(--line); }
+.masthead-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 800px; margin: 0 auto; padding: 14px 24px; }
+.brand { letter-spacing: -.025em; font-weight: 700; }
+.course-label { color: var(--muted); font-size: .875rem; font-weight: 700; white-space: nowrap; }
+
+main { max-width: 800px; margin: 0 auto; padding: 30px 24px 40px; }
+.intro h1 { font: 400 clamp(2.2rem, 5.5vw, 3.65rem)/1.06 Georgia, serif; letter-spacing: -.047em; margin: 0 0 12px; }
+.intro p { color: var(--muted); max-width: 40rem; margin: 0 0 20px; }
+.game { background: #fff; border: 1px solid var(--line); border-radius: 17px; overflow: hidden; box-shadow: 0 12px 36px #163f3120; }
+.round-banner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 27px; color: #fff; background: #123a34; }
+.round-label { color: #bfe4d8; font-size: .85rem; font-weight: 700; margin: 0 0 5px; }
+.round-banner h2, .completion h2 { margin: 0; font-size: 1.45rem; line-height: 1.18; letter-spacing: -.025em; }
+.round-banner p:last-child { color: #e0eee9; margin: 6px 0 0; font-size: .9rem; }
+.budget { text-align: right; flex: 0 0 auto; }
+.budget strong { display: block; font-size: clamp(1.7rem, 5.8vw, 2.5rem); font-weight: 700; line-height: 1.06; letter-spacing: -.045em; }
+.budget span { color: #d0e9e1; font-size: .85rem; }
+.rule { display: flex; gap: 12px; align-items: center; margin: 16px 27px 0; padding: 10px 12px; border-radius: 9px; background: var(--light); color: #194b42; }
+.rule-mark { flex: 0 0 auto; padding: 4px 7px; border-radius: 5px; background: #cce4da; font-weight: 700; }
+.rule p { margin: 0; font-size: .92rem; }
+
+form { padding: 18px 27px 23px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; font-size: 1.08rem; font-weight: 700; }
+#allocation-hint { margin: 4px 0 12px; color: var(--muted); font-size: .92rem; }
+.options { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 7px; }
+.option { position: relative; }
+.option input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.option span { display: grid; place-items: center; min-height: 44px; padding: 4px 2px; border: 1px solid #c9dad4; border-radius: 7px; background: #fbfdfc; font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.option input:hover + span { border-color: var(--green); }
+.option input:checked + span { background: var(--green); color: #fff; border-color: var(--green); }
+.option input:focus-visible + span { outline: 3px solid #087b71; outline-offset: 2px; }
+fieldset:disabled .option input { cursor: default; }
+
+.split { margin-top: 15px; }
+.split-bar { display: flex; height: 8px; background: var(--taxable); border-radius: 99px; overflow: hidden; }
+.split-bar span { background: var(--green); width: 0; transition: width .2s ease; }
+.split-labels { display: flex; align-items: start; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; margin-top: 7px; color: var(--muted); font-size: .85rem; }
+.split-labels strong { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.legend-key { display: inline-block; vertical-align: .05em; width: .62em; height: .62em; border-radius: 50%; margin-right: 4px; background: var(--green); }
+.legend-key.taxable { background: #7d9fa0; }
+.primary, .secondary { min-height: 44px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--green); font-weight: 700; }
+.primary { color: #fff; background: var(--green); }
+.primary:hover { background: var(--green-dark); }
+.primary:disabled { background: #e0eae6; color: #47635a; border-color: #e0eae6; cursor: default; }
+.secondary { color: var(--green); background: #fff; }
+.secondary:hover { background: #eff7f3; }
+#check { margin-top: 16px; }
+
+.feedback { padding: 1px 27px 22px; }
+.feedback h3 { margin: 0 0 12px; font-size: 1.25rem; }
+.metrics, .final-rounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.metrics > div, .final-rounds > div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #f5f9f7; }
+.metrics > div[data-failed='true'] { background: #fcf3ef; border-color: #ecd8cf; color: var(--fail); }
+.metrics p, .final-rounds p { font-size: .88rem; font-weight: 700; margin: 0; }
+.metrics strong, .final-rounds strong { display: block; margin-top: 1px; font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.2; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.metrics small { font-size: .83rem; }
+#explanation { margin: 13px 0 6px; }
+.benchmark { margin: 0 0 13px; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+details { margin-top: 14px; }
+summary { font-size: .92rem; color: var(--green-dark); font-weight: 700; cursor: pointer; padding: 4px 0; }
+table { width: 100%; border-collapse: collapse; margin-top: 7px; font-size: .88rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+thead th:first-child, tbody th { text-align: left; }
+tbody th { font-weight: 600; }
+tr[data-best='true'] { background: var(--light); }
+
+.completion { padding: 24px 27px; }
+.final-rounds { margin-top: 13px; }
+.completion .primary { margin-top: 4px; }
+.method { margin: 14px 0 0; padding-inline: 3px; color: var(--muted); }
+.method p { font-size: .91rem; margin: 7px 0; }
+
+@media (max-width: 660px) {
+  .options { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (max-width: 500px) {
+  main { padding: 23px 15px 30px; }
+  .masthead-inner { padding-inline: 15px; }
+  .round-banner, form, .feedback, .completion { padding-inline: 15px; }
+  .round-banner { gap: 13px; padding-block: 17px; }
+  .round-banner p:last-child { font-size: .83rem; }
+  .rule { margin-inline: 15px; }
+  .options { gap: 5px; }
+  .option span { font-size: .82rem; }
+  .split-labels { font-size: .79rem; }
+}
+
+@media (max-width: 350px) {
+  .options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .round-banner h2 { font-size: 1.18rem; }
+  th, td { padding-inline: 4px; font-size: .82rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .split-bar span { transition: none; }
+}
+
+</style>
+  
+  
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <span class="brand">Retirement Decision Lab</span>
+      <span class="course-label">MGT 219</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>Allocation Challenge</h1>
+      <p>Split a monthly take-home savings budget between a traditional 401(k) and a taxable account. Find the eligible split with the fewest retirement spending shortfalls.</p>
+    </div>
+
+    <section class="game" id="game" aria-labelledby="round-title">
+      <div class="round-banner">
+        <div>
+          <p class="round-label" id="round-label">Round 1 of 2</p>
+          <h2 id="round-title" tabindex="-1">Baseline</h2>
+          <p id="round-context">All splits use the same starting assumptions.</p>
+        </div>
+        <div class="budget">
+          <strong id="budget-amount">$1,000</strong>
+          <span>monthly savings</span>
+        </div>
+      </div>
+
+      <div class="rule">
+        <div class="rule-mark" id="rule-mark" aria-hidden="true">≥95%</div>
+        <p id="liquidity-rule">At age 40, reach $25,000 in after-tax taxable savings on at least 95% of paths.</p>
+      </div>
+
+      <form id="allocation-form">
+        <fieldset id="choices" aria-describedby="allocation-hint">
+          <legend>401(k) share of the budget</legend>
+          <p id="allocation-hint">Choose a share. The rest goes to the taxable account.</p>
+          <div id="options" class="options"></div>
+        </fieldset>
+        <div class="split" id="split" hidden>
+          <div class="split-bar" aria-hidden="true"><span id="split-401"></span></div>
+          <div class="split-labels">
+            <span><i class="legend-key" aria-hidden="true"></i>401(k) budget cost <strong id="split-cost"></strong></span>
+            <span><i class="legend-key taxable" aria-hidden="true"></i>Taxable contribution <strong id="split-taxable"></strong></span>
+          </div>
+        </div>
+        <button class="primary" type="submit" id="check" disabled>Check allocation</button>
+      </form>
+
+      <section class="feedback" id="feedback" aria-labelledby="feedback-title" hidden>
+        <h3 id="feedback-title" tabindex="-1"></h3>
+        <div class="metrics">
+          <div id="liquidity-stat">
+            <p>Liquidity hit rate</p>
+            <strong id="liquidity-rate"></strong>
+            <small id="liquidity-count"></small>
+          </div>
+          <div>
+            <p>Spending shortfall</p>
+            <strong id="shortfall-rate"></strong>
+            <small id="shortfall-count"></small>
+          </div>
+        </div>
+        <p id="explanation"></p>
+        <p class="benchmark" id="benchmark"></p>
+        <div class="actions">
+          <button class="primary" type="button" id="advance">Try the $800 budget</button>
+          <button class="secondary" type="button" id="retry">Try another split</button>
+        </div>
+        <details id="compare">
+          <summary>Compare all 11 splits</summary>
+          <table>
+            <caption class="sr-only">Allocation results for the monthly savings budget</caption>
+            <thead><tr><th scope="col">401(k) share</th><th scope="col">Liquidity</th><th scope="col">Shortfall</th><th scope="col">Eligible</th></tr></thead>
+            <tbody id="comparison-rows"></tbody>
+          </table>
+        </details>
+      </section>
+      <noscript><p>This activity requires JavaScript to check allocations.</p></noscript>
+    </section>
+
+    <section class="game completion" id="completion" aria-labelledby="completion-title" hidden>
+      <h2 id="completion-title" tabindex="-1">What changed?</h2>
+      <div class="final-rounds" id="final-rounds"></div>
+      <p id="takeaway"></p>
+      <div class="actions">
+        <button class="primary" id="bonus" type="button">Try the 99% liquidity bonus</button>
+        <button class="secondary" id="restart" type="button">Play again</button>
+      </div>
+    </section>
+
+    <details class="method">
+      <summary>How the model scores a split</summary>
+      <p id="method-details"></p>
+      <p>Set the allocation, screen for liquidity, then rank eligible choices by the chance of missing spending through age 95. Break a tie using higher median after-tax wealth at age 95. Dollar outcomes use 2026 purchasing power.</p>
+      <p>MGT 219 · Decision variables and constraints (Ch. 2), one-way what-if (Ch. 4) and simulation (Ch. 12).</p>
+    </details>
+  </main>
+<script>
+// Generated from data/presentation_results.json by build-challenge-data.py.
+// Candidate rows: 401(k) share %, liquidity hits, spending shortfalls, median real wealth at 95.
+const challengeData = {"paths":5000,"liquidityMinimum":4750,"liquidityAge":40,"liquidityDollars":25000,"endAge":95,"seed":219,"block":12,"firstMonth":"1926-01","lastMonth":"2026-06","sourceCommit":"3c81411ef3076fa2a14d29f5ca7c38d98a0193f4","rounds":[{"budget":1000,"candidates":[[0,5000,370,7617900],[10,5000,298,9265489],[20,5000,228,10818936],[30,4999,208,11473003],[40,4998,201,11681702],[50,4997,196,11912475],[60,4981,190,12137549],[70,4875,183,12358378],[80,4008,177,12600247],[90,515,175,12819604],[100,0,169,13024837]]},{"budget":800,"candidates":[[0,5000,588,5540205],[10,5000,448,6759629],[20,4999,369,7997979],[30,4998,308,9186852],[40,4996,306,9372126],[50,4981,301,9557239],[60,4914,295,9748778],[70,4552,289,9912889],[80,2811,284,10062799],[90,150,275,10243427],[100,0,266,10435417]]}]};
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const get = id => document.getElementById(id);
+  const { paths, liquidityMinimum, liquidityAge, liquidityDollars, endAge, seed, block, firstMonth, lastMonth } = challengeData;
+  const integer = new Intl.NumberFormat('en-US');
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  const rate = new Intl.NumberFormat('en-US', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const count = n => integer.format(n);
+  const usd = n => money.format(n);
+  const pct = n => rate.format(n / paths);
+  const cutoff = n => `${Math.round(n / paths * 100)}%`;
+  const roundTitles = ['Baseline', 'Lower savings', 'Higher liquidity requirement'];
+  const rounds = challengeData.rounds.map(({ budget, candidates }, index) => ({
+    title: roundTitles[index],
+    budget,
+    minimum: liquidityMinimum,
+    candidates: candidates.map(([share, liquid, shortfall, terminal]) => ({ share, liquid, shortfall, terminal })),
+  }));
+  const bonusMinimum = Math.ceil(paths * .99);
+  rounds.push({ ...rounds[1], minimum: bonusMinimum, title: roundTitles[2] });
+
+  let roundIndex = 0;
+  let selection = null;
+  let attemptedBonus = false;
+
+  function bestFor(round) {
+    return round.candidates.filter(row => row.liquid >= round.minimum)
+      .sort((a, b) => a.shortfall - b.shortfall || b.terminal - a.terminal)[0];
+  }
+
+  function renderRound(index, moveFocus = true) {
+    roundIndex = index;
+    selection = null;
+    const round = rounds[index];
+    get('completion').hidden = true;
+    get('game').hidden = false;
+    get('feedback').hidden = true;
+    get('compare').open = false;
+    get('split').hidden = true;
+    get('choices').disabled = false;
+    get('check').disabled = true;
+    get('check').hidden = false;
+    get('round-label').textContent = index < 2 ? `Round ${index + 1} of 2` : 'Bonus round';
+    get('round-title').textContent = round.title;
+    get('round-context').textContent = [
+      'All splits use the same market paths.',
+      `Monthly savings fall by ${usd(rounds[0].budget - rounds[1].budget)}. All other inputs stay fixed.`,
+      `Same ${usd(round.budget)} budget and market paths. Raise the minimum hit rate.`,
+    ][index];
+    get('budget-amount').textContent = usd(round.budget);
+    get('rule-mark').textContent = `≥${cutoff(round.minimum)}`;
+    get('liquidity-rule').textContent = `At age ${liquidityAge}, reach ${usd(liquidityDollars)} in after-tax taxable savings on at least ${cutoff(round.minimum)} of paths.`;
+    get('options').innerHTML = round.candidates.map(({ share }) => `
+      <label class="option"><input type="radio" name="share" value="${share}" required><span>${share}%</span></label>
+    `).join('');
+    get('advance').textContent = index === 0 ? `Try the ${usd(rounds[1].budget)} budget` : 'See what changed';
+    if (moveFocus) get('round-title').focus();
+  }
+
+  function revealSelection(event) {
+    if (event.target.name !== 'share') return;
+    selection = Number(event.target.value);
+    const budget = rounds[roundIndex].budget;
+    const cost = budget * selection / 100;
+    get('split-401').style.width = `${selection}%`;
+    get('split-cost').textContent = usd(cost);
+    get('split-taxable').textContent = usd(budget - cost);
+    get('split').hidden = false;
+    get('check').disabled = false;
+  }
+
+  function showFeedback(event) {
+    event.preventDefault();
+    if (selection === null) return;
+
+    const round = rounds[roundIndex];
+    const best = bestFor(round);
+    const chosen = round.candidates.find(row => row.share === selection);
+    const eligible = chosen.liquid >= round.minimum;
+    const won = chosen.share === best.share;
+    if (roundIndex === 2) attemptedBonus = true;
+
+    get('feedback-title').textContent = won ? 'Best eligible split' : eligible ? 'Eligible split' : 'Below the liquidity minimum';
+    get('liquidity-stat').dataset.failed = String(!eligible);
+    get('liquidity-rate').textContent = pct(chosen.liquid);
+    get('liquidity-count').textContent = `${count(chosen.liquid)} of ${count(paths)} paths hit target`;
+    get('shortfall-rate').textContent = pct(chosen.shortfall);
+    get('shortfall-count').textContent = `${count(chosen.shortfall)} of ${count(paths)} paths through age ${endAge}`;
+    if (!eligible) {
+      get('explanation').textContent = `Your ${selection}% split needs ${count(round.minimum - chosen.liquid)} more successful liquidity paths to qualify.`;
+    } else if (won) {
+      get('explanation').textContent = `Your ${selection}% split clears the ${cutoff(round.minimum)} screen and has the fewest shortfalls among eligible splits.`;
+    } else {
+      const gap = chosen.shortfall - best.shortfall;
+      get('explanation').textContent = gap > 0
+        ? `Your ${selection}% split clears the screen. The ${best.share}% split has ${count(gap)} fewer spending shortfalls.`
+        : `Your ${selection}% split ties on shortfalls. The ${best.share}% split has higher median after-tax wealth at age ${endAge}.`;
+    }
+    get('benchmark').textContent = `Best eligible split · ${best.share}% to the 401(k) · ${pct(best.liquid)} liquidity · ${pct(best.shortfall)} shortfall.`;
+    get('benchmark').hidden = won;
+    get('comparison-rows').innerHTML = round.candidates.map(row => `
+      <tr data-best="${row.share === best.share}">
+        <th scope="row">${row.share}%${row.share === best.share ? '<span class="sr-only">, best eligible</span>' : ''}</th>
+        <td>${pct(row.liquid)}</td><td>${pct(row.shortfall)}</td><td>${row.liquid >= round.minimum ? 'Yes' : 'No'}</td>
+      </tr>
+    `).join('');
+    get('choices').disabled = true;
+    get('check').hidden = true;
+    get('feedback').hidden = false;
+    get('feedback-title').focus();
+  }
+
+  function finalResult() {
+    const visibleRounds = attemptedBonus ? rounds : rounds.slice(0, 2);
+    get('final-rounds').innerHTML = visibleRounds.map((round, index) => {
+      const best = bestFor(round);
+      return `<div><p>${index === 2 ? `${cutoff(round.minimum)} screen at ` : ''}${usd(round.budget)}/month</p><strong>${best.share}% to 401(k)</strong><p>${pct(best.liquid)} liquidity · ${pct(best.shortfall)} shortfall</p></div>`;
+    }).join('');
+
+    const originalBest = bestFor(rounds[0]);
+    const originalBestAtLowerBudget = rounds[1].candidates.find(row => row.share === originalBest.share);
+    const lowerBudgetBest = bestFor(rounds[1]);
+    let takeaway = `At ${usd(rounds[1].budget)}, the original ${originalBest.share}% choice clears the liquidity target on ${pct(originalBestAtLowerBudget.liquid)} of paths. Reapplying the ${cutoff(liquidityMinimum)} screen selects ${lowerBudgetBest.share}%.`;
+    if (attemptedBonus) {
+      const bonusBest = bestFor(rounds[2]);
+      takeaway += ` Raising the screen to ${cutoff(bonusMinimum)} with the same ${usd(rounds[2].budget)} budget selects ${bonusBest.share}%.`;
+    }
+    get('takeaway').textContent = takeaway;
+    get('bonus').hidden = attemptedBonus;
+    get('game').hidden = true;
+    get('completion').hidden = false;
+    get('completion-title').focus();
+  }
+
+  get('method-details').textContent = `Every choice uses the same ${count(paths)} simulated paths, drawn in ${block}-month blocks from Shiller data (${firstMonth} to ${lastMonth}) with seed ${seed}. The decision uses the 11 shares on the grid in 10-percentage-point steps.`;
+  get('options').addEventListener('change', revealSelection);
+  get('allocation-form').addEventListener('submit', showFeedback);
+  get('advance').addEventListener('click', () => roundIndex === 0 ? renderRound(1) : finalResult());
+  get('retry').addEventListener('click', () => {
+    get('choices').disabled = false;
+    get('check').hidden = false;
+    get('feedback').hidden = true;
+    get('compare').open = false;
+    get('options').querySelector(':checked')?.focus();
+  });
+  get('bonus').addEventListener('click', () => renderRound(2));
+  get('restart').addEventListener('click', () => {
+    attemptedBonus = false;
+    renderRound(0);
+  });
+  renderRound(0, false);
+})();
+
+</script>
+</body>
+</html>
