@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#111c30">
+  <meta name="classroom-api-origin" content="https://mgt219-classroom-scores.valid-lion-7849.chatgpt.site">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://mgt219-classroom-scores.valid-lion-7849.chatgpt.site; base-uri 'none'; form-action 'none'">
+  <title>Classroom Control · Peter’s Retirement Quest</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #111c30; color: #f4f7ff; line-height: 1.45;
+      --panel: #1a2942; --raised: #223550; --line: #415574; --subtle: #bdcadf;
+      --gold: #ffc969; --mint: #88e6ce; --orange: #ffd0a0;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 55% 0%, #243b58, transparent 57%), #111c30; }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    h1 { font-size: clamp(2rem, 7vw, 3rem); letter-spacing: -.05em; line-height: 1.06; }
+    h1:focus, h2:focus { outline: none; }
+    h2 { font-size: 1.22rem; letter-spacing: -.022em; }
+    p { color: var(--subtle); }
+    a { color: var(--gold); text-underline-offset: .2em; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .wrap { width: min(100% - 32px, 900px); margin: auto; padding: 34px 0; }
+    .masthead { display: flex; justify-content: space-between; gap: 16px; align-items: end; margin-bottom: 20px; }
+    .masthead p { color: var(--gold); font-weight: 750; font-size: .88rem; margin-bottom: 5px; }
+    .masthead a { white-space: nowrap; font-size: .9rem; font-weight: 650; }
+    .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 18px; }
+    .signin { max-width: 490px; }
+    .signin h2 { margin-bottom: 8px; }
+    .signin p { margin-bottom: 15px; }
+    label { display: block; color: #e0e8f7; font-weight: 690; font-size: .93rem; }
+    .field { margin-top: 12px; }
+    input { color: inherit; background: #111e32; border: 1px solid #5a7193; border-radius: 7px; font: inherit; min-height: 43px; padding: 7px 10px; width: 100%; }
+    .field input { margin-top: 5px; }
+    .code-input { text-transform: uppercase; font-family: ui-monospace, monospace; letter-spacing: .08em; }
+    button { border: 1px solid #647a9a; border-radius: 7px; background: var(--raised); color: #f4f7ff; font: inherit; font-weight: 670; min-height: 43px; padding: 7px 12px; cursor: pointer; }
+    button:hover:not(:disabled) { border-color: var(--gold); }
+    button:disabled { opacity: .56; cursor: default; }
+    .primary { color: #231d24; background: var(--gold); border-color: var(--gold); font-weight: 760; }
+    .primary:hover:not(:disabled) { background: #ffdda1; }
+    .danger { color: var(--orange); background: #422d39; border-color: #b17972; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 13px; }
+    .quiet { color: var(--subtle); background: transparent; }
+    .message { padding: 10px 12px; border-left: 3px solid #69baaa; background: #1c3a44; margin: 0 0 12px; color: #eef8f5; }
+    .error { background: #442e37; border-color: #d49a90; color: #ffe0d9; }
+    .room-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .room-title { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; }
+    .code { color: var(--gold); font: 790 clamp(1.25rem, 7vw, 1.75rem) ui-monospace, monospace; letter-spacing: .07em; }
+    .pill { color: var(--mint); border: 1px solid #438a82; border-radius: 50px; padding: 3px 9px; font-size: .83rem; font-weight: 750; }
+    .pill.locked { border-color: #ac7964; color: var(--orange); }
+    .share { margin-top: 12px; }
+    .link-row { display: flex; gap: 8px; margin-top: 5px; }
+    .link-row input { flex: 1; min-width: 0; font-size: .9rem; }
+    .link-row button { white-space: nowrap; }
+    .small { font-size: .89rem; margin-top: 7px; }
+    .numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .numbers div { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
+    .numbers dt { color: var(--subtle); font-size: .84rem; }
+    .numbers dd { margin: 2px 0 0; font-weight: 780; font-size: 1.32rem; font-variant-numeric: tabular-nums; }
+    .table-scroll { overflow: auto; max-height: 390px; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .93rem; }
+    thead th { color: #e8eef9; background: #223550; position: sticky; top: 0; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td:first-child { white-space: normal; overflow-wrap: anywhere; }
+    td:not(:first-child), th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.high-score td { color: var(--mint); font-weight: 730; }
+    .winners { margin-top: 10px; display: grid; gap: 3px; }
+    .winner-list { color: #f1f7ff; font-weight: 700; overflow-wrap: anywhere; }
+    .controls { margin-top: 10px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+    dialog { width: min(94vw, 430px); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: #f4f7ff; padding: 18px; }
+    dialog::backdrop { background: #091326ca; }
+    dialog p { margin-top: 7px; }
+    @media (max-width: 570px) {
+      .wrap { width: calc(100% - 24px); padding-top: 20px; }
+      .masthead { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .panel { padding: 13px; }
+      .numbers { gap: 5px; }
+      .numbers div { padding: 7px; }
+      .numbers dt { font-size: .77rem; }
+      .controls { grid-template-columns: 1fr; }
+      .link-row button { padding-inline: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="masthead">
+      <div><p>Peter’s Retirement Quest</p><h1>Classroom Control</h1></div>
+      <a href="./">Student view</a>
+    </header>
+    <p class="message" id="status" role="status" hidden></p>
+    <p class="message error" id="error" role="alert" hidden></p>
+
+    <section class="panel signin" id="signin" aria-labelledby="signin-title">
+      <h2 id="signin-title">Start or reopen a room</h2>
+      <p>An instructor key is required. Students join with a room code and nickname.</p>
+      <form id="signin-form" autocomplete="off">
+        <div class="field"><label for="instructor-key">Instructor key</label><input id="instructor-key" type="password" required autocomplete="off" spellcheck="false" autocapitalize="none"></div>
+        <div class="field"><label for="existing-code">Existing room code (optional)</label><input id="existing-code" class="code-input" maxlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="off" spellcheck="false" autocapitalize="characters"></div>
+        <div class="actions"><button id="signin-submit" class="primary" type="submit">Create room</button></div>
+      </form>
+    </section>
+
+    <div id="dashboard" hidden>
+      <section class="panel" aria-labelledby="room-title">
+        <header class="room-head">
+          <h2 class="room-title" id="room-title" tabindex="-1">Room <span class="code" id="room-code"></span><span class="pill" id="join-state"></span></h2>
+          <button type="button" class="quiet" id="signout">Sign out</button>
+        </header>
+        <div class="share">
+          <label for="share-link">Student join link</label>
+          <div class="link-row"><input id="share-link" type="url" readonly><button type="button" id="copy-link">Copy link</button></div>
+          <p class="small">Students can also scan the slide QR code and enter the room code.</p>
+        </div>
+        <div class="actions">
+          <button type="button" id="toggle-lock"></button>
+          <button type="button" class="quiet" id="refresh">Refresh</button>
+        </div>
+        <p class="small" id="join-note"></p>
+      </section>
+
+      <dl class="numbers">
+        <div><dt>Joined</dt><dd id="joined">0</dd></div>
+        <div><dt>Completed plays</dt><dd id="attempts">0</dd></div>
+        <div><dt>High score</dt><dd id="high-score">—</dd></div>
+      </dl>
+
+      <section class="panel" aria-labelledby="scores-title">
+        <h2 id="scores-title">Scores</h2>
+        <p class="small" id="scores-empty">Finished games appear here.</p>
+        <div id="score-wrap" class="table-scroll" tabindex="0" role="region" aria-label="Participant scores" hidden>
+          <table>
+            <thead><tr><th scope="col">Nickname</th><th scope="col">Best stars</th><th scope="col">Completed plays</th></tr></thead>
+            <tbody id="scores"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="controls">
+        <section class="panel" aria-labelledby="winners-title">
+          <h2 id="winners-title">Public results</h2>
+          <div class="winners">
+            <p id="publish-state">Private</p>
+            <p class="winner-list" id="winner-list" hidden></p>
+          </div>
+          <div class="actions">
+            <button type="button" class="primary" id="publish">Publish winners</button>
+            <button type="button" class="quiet" id="hide-winners" hidden>Hide winners</button>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="cleanup-title">
+          <h2 id="cleanup-title">Clean up</h2>
+          <p class="small" id="expiry"></p>
+          <div class="actions"><button type="button" class="danger" id="clear-room">Clear this room</button></div>
+        </section>
+      </div>
+    </div>
+
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+      <form id="confirm-form">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-message"></p>
+        <div class="field" id="confirm-field" hidden><label for="confirm-code">Re-enter the room code</label><input id="confirm-code" class="code-input" maxlength="6" autocomplete="off" spellcheck="false" autocapitalize="characters"></div>
+        <div class="actions">
+          <button type="button" class="quiet" id="cancel-confirm" autofocus>Cancel</button>
+          <button type="submit" id="confirm-submit"></button>
+        </div>
+      </form>
+    </dialog>
+    <noscript><p>This dashboard requires JavaScript.</p></noscript>
+  </main>
+
+  <script>
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+    const count = new Intl.NumberFormat('en-US');
+    const expiration = new Intl.DateTimeFormat('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+    const configuredOrigin = document.querySelector('meta[name="classroom-api-origin"]').content;
+    const roomCodePattern = /^[A-Z0-9]{6}$/;
+    const dialog = $('confirm-dialog');
+    const roomActions = ['toggle-lock', 'copy-link', 'refresh', 'publish', 'hide-winners', 'clear-room', 'signout'];
+    let key = '';
+    let room = null;
+    let busy = false;
+    let polling = null;
+    let refreshTimer = null;
+    let confirmation = null;
+
+    function apiURL(path) {
+      if (configuredOrigin === '__CLASSROOM_' + 'API_ORIGIN__') {
+        throw new Error('Classroom hosting is not configured.');
+      }
+      const url = new URL(path, configuredOrigin === 'self' ? location.origin : configuredOrigin);
+      const loopback = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+      if (url.protocol !== 'https:' && !(loopback && url.protocol === 'http:')) {
+        throw new Error('The classroom server requires HTTPS.');
+      }
+      return url;
+    }
+
+    async function request(path, { method = 'GET', token = key, signal } = {}) {
+      let response;
+      const endpoint = apiURL(path);
+      const timeout = AbortSignal.timeout(10000);
+      try {
+        response = await fetch(endpoint, {
+          method,
+          headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+          cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+          signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+        });
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        throw new Error('Could not reach the classroom server. Refresh before retrying a room change.');
+      }
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(payload.error?.message || 'The classroom server could not complete this action.');
+        error.status = response.status;
+        throw error;
+      }
+      if (!payload || !roomCodePattern.test(payload.code) || !['open', 'locked'].includes(payload.state) || !Array.isArray(payload.players) || !Array.isArray(payload.leaders)) {
+        throw new Error('The classroom server returned an unexpected room response.');
+      }
+      return payload;
+    }
+
+    function message(text = '', isError = false) {
+      $('status').hidden = true;
+      $('error').hidden = true;
+      if (!text) return;
+      const panel = $(isError ? 'error' : 'status');
+      panel.textContent = text;
+      panel.hidden = false;
+    }
+
+    function setBusy(value) {
+      busy = value;
+      $('signin-submit').disabled = busy;
+      $('instructor-key').disabled = busy;
+      $('existing-code').disabled = busy;
+      $('dashboard').setAttribute('aria-busy', String(busy));
+      for (const id of roomActions) $(id).disabled = busy;
+      if (room && !busy) $('publish').disabled = !room.completedAttempts;
+    }
+
+    function adminPath(code) {
+      return `/api/admin/rooms/${encodeURIComponent(code)}`;
+    }
+
+    function updateStatusLabel(locked) {
+      const state = $('join-state');
+      state.classList.toggle('locked', locked);
+      state.textContent = locked ? 'Locked' : 'Open';
+      $('toggle-lock').textContent = locked ? 'Reopen joining' : 'Lock joining';
+      $('join-note').textContent = locked
+        ? 'New joins are locked. Players who already joined can finish or replay.'
+        : 'Students can join on their phones.';
+    }
+
+    function updateScoreTable(players, maxStars, highScore) {
+      const sorted = [...players].sort((a, b) => (b.bestStars ?? -1) - (a.bestStars ?? -1) || a.nickname.localeCompare(b.nickname));
+      const rows = sorted.map(player => {
+        const row = document.createElement('tr');
+        if (highScore !== null && player.bestStars === highScore) row.className = 'high-score';
+        const stars = player.bestStars == null ? '—' : `${player.bestStars} / ${maxStars}`;
+        for (const value of [player.nickname, stars, count.format(player.attempts)]) {
+          row.insertCell().textContent = value;
+        }
+        return row;
+      });
+      $('scores').replaceChildren(...rows);
+      $('score-wrap').hidden = rows.length === 0;
+      $('scores-empty').hidden = rows.length > 0;
+    }
+
+    function show(data, focus = false) {
+      room = data;
+      $('signin').hidden = true;
+      $('dashboard').hidden = false;
+      $('room-code').textContent = data.code;
+      updateStatusLabel(data.state === 'locked');
+      const link = new URL('./', location.href);
+      link.searchParams.set('room', data.code);
+      $('share-link').value = link.href;
+      $('joined').textContent = count.format(data.joinedPlayers);
+      $('attempts').textContent = count.format(data.completedAttempts);
+      const finished = data.players.filter(player => player.bestStars != null);
+      const highScore = finished.length ? Math.max(...finished.map(player => player.bestStars)) : null;
+      $('high-score').textContent = highScore === null ? '—' : `${highScore} / ${data.maxStars}`;
+      updateScoreTable(data.players, data.maxStars, highScore);
+      const publicResults = data.resultsPublished;
+      $('publish-state').textContent = publicResults ? 'Visible to players in this room' : 'Private until you publish';
+      $('winner-list').hidden = !data.leaders.length;
+      $('winner-list').textContent = data.leaders.map(leader => `${leader.nickname} (${leader.stars}/${data.maxStars})`).join(' · ');
+      $('publish').textContent = publicResults ? 'Update public winners' : 'Publish winners';
+      $('publish').disabled = busy || !data.completedAttempts;
+      $('hide-winners').hidden = !publicResults;
+      const ends = new Date(data.expiresAt);
+      $('expiry').textContent = Number.isNaN(+ends) ? 'Clear nicknames and scores when class ends.' : `Room expires ${expiration.format(ends)}. You can clear scores sooner.`;
+      if (focus) $('room-title').focus();
+    }
+
+    function stopPolling() {
+      if (polling) polling.abort();
+      polling = null;
+    }
+
+    function signOut(text = '') {
+      stopPolling();
+      clearInterval(refreshTimer);
+      refreshTimer = null;
+      if (dialog.open) dialog.close();
+      key = '';
+      room = null;
+      $('signin').hidden = false;
+      $('dashboard').hidden = true;
+      $('scores').replaceChildren();
+      $('winner-list').textContent = '';
+      $('share-link').value = '';
+      $('instructor-key').value = '';
+      setBusy(false);
+      message(text, Boolean(text));
+      $('instructor-key').focus();
+    }
+
+    function handleRoomError(error) {
+      if (error.status === 401 || error.status === 403) signOut('Enter a valid instructor key to continue.');
+      else if (error.status === 404 || error.status === 410) signOut('This room is unavailable or has expired.');
+      else message(error.message, true);
+    }
+
+    function startPolling() {
+      clearInterval(refreshTimer);
+      refreshTimer = setInterval(async () => {
+        if (!room || busy || polling || dialog.open || document.hidden) return;
+        const controller = new AbortController();
+        polling = controller;
+        try {
+          const data = await request(adminPath(room.code), {signal: controller.signal});
+          if (polling === controller) show(data);
+        } catch (error) {
+          if (!controller.signal.aborted) handleRoomError(error);
+        } finally {
+          if (polling === controller) polling = null;
+        }
+      }, 7000);
+    }
+
+    async function change(action, confirmationMessage) {
+      if (!room || busy) return;
+      stopPolling();
+      setBusy(true);
+      message();
+      try {
+        const path = adminPath(room.code);
+        const data = action ? await request(`${path}/${action}`, {method: 'POST'}) : await request(path);
+        show(data);
+        message(confirmationMessage);
+      } catch (error) {
+        handleRoomError(error);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function confirm(action) {
+      if (!room || busy) return;
+      stopPolling();
+      confirmation = action;
+      const clearing = action === 'reset';
+      $('confirm-title').textContent = clearing ? `Clear room ${room.code}?` : 'Publish the high score?';
+      $('confirm-message').textContent = clearing
+        ? 'This erases every nickname and completed play in this room, hides public results, locks joining and ends existing player sessions.'
+        : 'Students in this room will see the highest score and the nickname of every tied winner. You can hide the results again.';
+      $('confirm-field').hidden = !clearing;
+      $('confirm-code').value = '';
+      $('confirm-submit').textContent = clearing ? 'Clear room' : 'Publish winners';
+      $('confirm-submit').className = clearing ? 'danger' : 'primary';
+      $('confirm-submit').disabled = clearing;
+      dialog.showModal();
+    }
+
+    $('existing-code').addEventListener('input', () => {
+      $('signin-submit').textContent = $('existing-code').value.trim() ? 'Open room' : 'Create room';
+    });
+    $('signin-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (busy) return;
+      const savedKey = $('instructor-key').value.trim();
+      const code = $('existing-code').value.trim().toUpperCase();
+      if (!savedKey || (code && !roomCodePattern.test(code))) return;
+      $('instructor-key').value = '';
+      setBusy(true);
+      message();
+      try {
+        const data = code
+          ? await request(adminPath(code), {token: savedKey})
+          : await request('/api/rooms', {method: 'POST', token: savedKey});
+        key = savedKey;
+        show(data, true);
+        startPolling();
+      } catch (error) {
+        handleRoomError(error);
+      } finally {
+        setBusy(false);
+        if (!room) $('instructor-key').focus();
+      }
+    });
+
+    $('copy-link').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('share-link').value);
+        message('Student link copied.');
+      } catch {
+        $('share-link').select();
+        message('The student link is selected. Copy it to share.');
+      }
+    });
+    $('toggle-lock').addEventListener('click', () => {
+      const reopening = room.state === 'locked';
+      change(reopening ? 'open' : 'lock', reopening ? 'New players can join now.' : 'New joins are locked.');
+    });
+    $('refresh').addEventListener('click', () => change(null, 'Scores refreshed.'));
+    $('publish').addEventListener('click', () => confirm('publish'));
+    $('hide-winners').addEventListener('click', () => change('hide', 'Winners are private again.'));
+    $('clear-room').addEventListener('click', () => confirm('reset'));
+    $('signout').addEventListener('click', () => signOut());
+    $('cancel-confirm').addEventListener('click', () => dialog.close());
+    $('confirm-code').addEventListener('input', () => {
+      $('confirm-submit').disabled = $('confirm-code').value.toUpperCase() !== room.code;
+    });
+    dialog.addEventListener('close', () => { confirmation = null; });
+    $('confirm-form').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!confirmation || $('confirm-submit').disabled) return;
+      const action = confirmation;
+      const feedback = action === 'reset' ? 'Room cleared. Reopen joining when you are ready.' : 'Winners are visible to students in this room.';
+      dialog.close();
+      change(action, feedback);
+    });
+  </script>
+</body>
+</html>
