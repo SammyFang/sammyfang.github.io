@@ -87,6 +87,8 @@
     }
     .choice-name { font-weight: 800; white-space: nowrap; }
     .choice-metrics { color: #d9e4f4; font-size: .77rem; font-variant-numeric: tabular-nums; text-align: right; }
+    .choice-screen { display: block; color: var(--mint); font-size: .72rem; font-weight: 800; }
+    .choice-screen[data-pass="false"] { color: var(--orange); }
     .choice[data-state="correct"] { border-color: var(--mint); background: #194a49; }
     .choice[data-state="miss"] { border-color: var(--orange); background: #4a352d; }
     .choice[data-state="correct"] .choice-key { color: var(--mint); }
@@ -109,6 +111,26 @@
     .recap { text-align: left; padding: 0; list-style: none; display: grid; gap: 6px; margin-bottom: 14px; }
     .recap li { background: #243751; border-radius: 7px; padding: 8px 10px; font-size: .88rem; line-height: 1.42; color: #e0e8f7; }
     .recap strong { color: var(--mint); }
+
+    .experiment { border: 1px solid var(--border); border-radius: 9px; background: #182740; margin: 0 0 14px; text-align: left; }
+    .experiment summary { color: var(--gold); font-size: .92rem; font-weight: 800; cursor: pointer; padding: 9px 11px; }
+    .experiment-body { border-top: 1px solid var(--border); padding: 10px; }
+    .experiment-body > p { color: var(--subtle); font-size: .84rem; line-height: 1.4; }
+    .experiment-options { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+    .experiment-options button { min-height: 42px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 7px; background: #243751; color: #f7f9ff; font-size: .86rem; font-weight: 750; }
+    .experiment-options button[aria-pressed="true"] { background: #3a3229; border-color: var(--gold); color: var(--gold); }
+    .experiment-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .experiment-case { padding: 8px; border: 1px solid #4d9f91; border-radius: 7px; background: #223b43; font-variant-numeric: tabular-nums; }
+    .experiment-case[data-pass="false"] { border-color: #a37353; background: #392e37; }
+    .experiment-case h3 { font-size: .86rem; }
+    .experiment-case p { color: #e0e8f7; font-size: .77rem; line-height: 1.5; }
+    .experiment-case strong { color: var(--mint); }
+    .experiment-case[data-pass="false"] strong { color: var(--orange); }
+    .hit-track { position: relative; height: 7px; margin: 4px 0; border-radius: 3px; background: #111c30; }
+    .hit-track::after { content: ''; position: absolute; left: 66.667%; top: -2px; bottom: -2px; border-left: 2px dotted var(--gold); }
+    .hit-fill { display: block; height: 100%; width: var(--fill); border-radius: inherit; background: var(--mint); }
+    .experiment-case[data-pass="false"] .hit-fill { background: var(--orange); }
+    .experiment-body > .experiment-scale { font-size: .73rem; margin-top: 6px; }
 
     .method { color: var(--subtle); font-size: .82rem; margin-top: 12px; }
     .method summary { cursor: pointer; color: #e3eafa; font-weight: 700; }
@@ -165,6 +187,15 @@
       <h2 id="finish-title" tabindex="-1">Peter’s plan is ready</h2>
       <p class="final-score" id="final-score"></p>
       <ul class="recap" id="recap"></ul>
+      <details class="experiment" id="experiment">
+        <summary>Run a budget experiment</summary>
+        <div class="experiment-body">
+          <p>Pick one 401(k) / taxable split and compare the same split before and after the budget cut.</p>
+          <div class="experiment-options" id="experiment-options" role="group" aria-label="401(k) / taxable split"></div>
+          <div class="experiment-results" id="experiment-results" aria-live="polite" aria-atomic="true"></div>
+          <p class="experiment-scale">Liquidity bars run from 85% to 100%. The dotted line marks the 95% minimum.</p>
+        </div>
+      </details>
       <button class="primary" id="restart" type="button">Play again</button>
     </section>
 
@@ -178,12 +209,15 @@
   <script>
     'use strict';
 
-    // Counts and median real after-tax wealth come from the saved $800 historical run in
+    // Path counts and median real after-tax wealth come from the saved historical runs in
     // Retirement Decision Lab, dist/data/presentation_results.json. All shares use the same paths.
     const caseData = {
       paths: 5000, seed: 219, monthsPerBlock: 12, observations: 1206,
       liquidityAge: 40, liquidityDollars: 25000, endAge: 95,
       baseBudget: 1000, baseShare: 70, reducedBudget: 800, workTax: .22, monthlyMatch: 300,
+      baselineComparison: [
+        [50, 4997, 196], [60, 4981, 190], [70, 4875, 183],
+      ].map(([share, liquid, shortfall]) => ({ share, liquid, shortfall })),
       candidates: [
         // 401(k) share %, liquidity hits, spending shortfalls, median real wealth at 95
         [0, 5000, 588, 5540205], [10, 5000, 448, 6759629], [20, 4999, 369, 7997979],
@@ -239,7 +273,7 @@
     let score = 0;
     let answered = false;
 
-    function drawPeter() {
+    function drawPeter(reaction = 'neutral') {
       const c = byId('peter').getContext('2d');
       if (!c) return;
       const rect = (color, x, y, w, h) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
@@ -270,6 +304,11 @@
       rect('#29233b', 12, 15, 1, 1);
       rect('#29233b', 19, 15, 1, 1);
       rect('#aa5448', 14, 19, 4, 1);
+      if (reaction !== 'neutral') {
+        const mouthLevel = reaction === 'success' ? 18 : 20;
+        rect('#aa5448', 13, mouthLevel, 1, 1);
+        rect('#aa5448', 18, mouthLevel, 1, 1);
+      }
     }
 
     function renderMission(index, focus = true) {
@@ -281,6 +320,7 @@
       byId('feedback').hidden = true;
       byId('scene').dataset.stage = String(active);
       byId('peter').classList.remove('celebrate');
+      drawPeter();
       byId('speech').textContent = mission.speech;
       byId('mission-title').textContent = mission.title;
       byId('prompt').textContent = mission.prompt;
@@ -312,10 +352,17 @@
         byId('score').textContent = `★ ${score} / ${missions.length}`;
         byId('peter').classList.add('celebrate');
       }
+      drawPeter(correct ? 'success' : 'miss');
       [...byId('choices').children].forEach((button, i) => {
         button.disabled = true;
         if (i === mission.correct) button.dataset.state = 'correct';
         else if (i === index) button.dataset.state = 'miss';
+        if (active > 0) {
+          const pass = mission.options[i].liquid >= mission.minimumHits;
+          const screen = `${Math.round(mission.minimum * 100)}%`;
+          button.querySelector('.choice-metrics').insertAdjacentHTML('beforeend',
+            `<span class="choice-screen" data-pass="${pass}">${pass ? `Clears ${screen}` : `Below ${screen}`}</span>`);
+        }
       });
 
       let heading = correct ? '+1 star · Peter clears the mission' : 'Peter can improve this choice';
@@ -337,6 +384,29 @@
       byId('feedback-title').focus();
     }
 
+    function renderExperiment(share) {
+      for (const button of byId('experiment-options').children) {
+        button.setAttribute('aria-pressed', String(Number(button.value) === share));
+      }
+      const compare = [
+        [caseData.baseBudget, caseData.baselineComparison],
+        [caseData.reducedBudget, caseData.candidates],
+      ];
+      byId('experiment-results').innerHTML = compare.map(([budget, rows]) => {
+        const row = rows.find(option => option.share === share);
+        const hitRate = row.liquid / caseData.paths;
+        const pass = row.liquid >= missions[1].minimumHits;
+        const fill = Math.min(100, Math.max(0, (hitRate - .85) / .15 * 100));
+        return `<section class="experiment-case" data-pass="${pass}">
+          <h3>${money.format(budget)}/month</h3>
+          <p><strong>${percentage(row.liquid)}</strong> liquidity hits</p>
+          <div class="hit-track" aria-hidden="true"><span class="hit-fill" style="--fill:${fill.toFixed(2)}%"></span></div>
+          <p>${counts.format(row.liquid)} / ${counts.format(caseData.paths)} · ${pass ? 'Eligible' : 'Below 95%'}</p>
+          <p>${percentage(row.shortfall)} spending shortfall</p>
+        </section>`;
+      }).join('');
+    }
+
     function finish() {
       byId('play').hidden = true;
       for (const step of route) {
@@ -351,6 +421,8 @@
         <li><strong>${cents.format(employeeContribution)}</strong> goes into Peter’s 401(k) before the employer match.</li>
         <li><strong>${split(missions[1].best)}</strong> leads at ${money.format(caseData.reducedBudget)} with a 95% liquidity screen.</li>
         <li><strong>${split(missions[2].best)}</strong> leads at the same budget with a 99% liquidity screen.</li>`;
+      byId('experiment').open = false;
+      renderExperiment(caseData.baseShare);
       byId('finish-title').focus();
     }
 
@@ -364,8 +436,15 @@
       byId('score').textContent = `★ 0 / ${missions.length}`;
       renderMission(0);
     });
-    byId('method').textContent = `The game uses a saved run with ${counts.format(caseData.paths)} shared market paths, seed ${caseData.seed}, and ${caseData.monthsPerBlock}-month blocks. The source sample has ${counts.format(caseData.observations)} Shiller months from January 1926 through June 2026. Amounts use 2026 dollars. Shares refer to the take-home budget.`;
-    drawPeter();
+    byId('experiment-options').replaceChildren(...caseData.baselineComparison.map(row => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.value = String(row.share);
+      button.textContent = split(row);
+      button.addEventListener('click', () => renderExperiment(row.share));
+      return button;
+    }));
+    byId('method').textContent = `The game uses saved runs with ${counts.format(caseData.paths)} shared market paths, seed ${caseData.seed}, and ${caseData.monthsPerBlock}-month blocks. The source sample has ${counts.format(caseData.observations)} Shiller months from January 1926 through June 2026. Amounts use 2026 dollars. Shares refer to the take-home budget.`;
     renderMission(0, false);
   </script>
 </body>
