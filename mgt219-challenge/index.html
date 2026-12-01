@@ -3,393 +3,370 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A two-round MGT 219 challenge in retirement allocation, liquidity constraints, and simulation.">
-  <meta name="theme-color" content="#f2f5f3">
-  <title>Allocation Challenge | Retirement Decision Lab</title>
+  <meta name="description" content="Help Peter make three retirement allocation decisions in a one-minute MGT 219 game.">
+  <meta name="theme-color" content="#111c30">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Peter’s Retirement Quest · MGT 219</title>
   <style>
-:root {
-  font-family: 'DM Sans', Arial, sans-serif;
-  color: #142d2a;
-  background: #f2f5f3;
-  line-height: 1.5;
-  --ink: #142d2a;
-  --muted: #48625b;
-  --line: #d2e0db;
-  --green: #08685e;
-  --green-dark: #07574f;
-  --light: #e5f2ed;
-  --taxable: #b9cfd0;
-  --fail: #843b2d;
-}
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f4f7ff;
+      background: #111c30;
+      --subtle: #b3c1d7;
+      --border: #405571;
+      --panel: #1a2942;
+      --gold: #ffc969;
+      --mint: #88e6ce;
+      --orange: #ffd0a0;
+    }
 
-* { box-sizing: border-box; }
-body { margin: 0; }
-[hidden] { display: none !important; }
-button { font: inherit; cursor: pointer; }
-:focus-visible { outline: 3px solid #087b71; outline-offset: 4px; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 55% 0%, #233956, transparent 63%),
+        repeating-linear-gradient(90deg, #34496b20 0 1px, transparent 1px 34px),
+        repeating-linear-gradient(0deg, #34496b20 0 1px, transparent 1px 34px),
+        #111c30;
+    }
 
-.masthead { background: #fff; border-bottom: 1px solid var(--line); }
-.masthead-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 800px; margin: 0 auto; padding: 14px 24px; }
-.brand { letter-spacing: -.025em; font-weight: 700; }
-.course-label { color: var(--muted); font-size: .875rem; font-weight: 700; white-space: nowrap; }
+    button { font: inherit; cursor: pointer; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    h1, h2, h3, p, ol { margin: 0; }
+    .wrap { width: min(100% - 32px, 660px); margin: auto; padding: 26px 0 24px; }
+    .hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hud p { color: var(--subtle); font-size: .84rem; font-weight: 650; }
+    .score { color: var(--gold); font-size: .93rem; font-weight: 800; white-space: nowrap; }
+    h1 { font-size: clamp(1.78rem, 7vw, 2.85rem); line-height: 1.06; letter-spacing: -.05em; margin: 10px 0 17px; }
 
-main { max-width: 800px; margin: 0 auto; padding: 30px 24px 40px; }
-.intro h1 { font: 400 clamp(2.2rem, 5.5vw, 3.65rem)/1.06 Georgia, serif; letter-spacing: -.047em; margin: 0 0 12px; }
-.intro p { color: var(--muted); max-width: 40rem; margin: 0 0 20px; }
-.game { background: #fff; border: 1px solid var(--line); border-radius: 17px; overflow: hidden; box-shadow: 0 12px 36px #163f3120; }
-.round-banner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 27px; color: #fff; background: #123a34; }
-.round-label { color: #bfe4d8; font-size: .85rem; font-weight: 700; margin: 0 0 5px; }
-.round-banner h2, .completion h2 { margin: 0; font-size: 1.45rem; line-height: 1.18; letter-spacing: -.025em; }
-.round-banner p:last-child { color: #e0eee9; margin: 6px 0 0; font-size: .9rem; }
-.budget { text-align: right; flex: 0 0 auto; }
-.budget strong { display: block; font-size: clamp(1.7rem, 5.8vw, 2.5rem); font-weight: 700; line-height: 1.06; letter-spacing: -.045em; }
-.budget span { color: #d0e9e1; font-size: .85rem; }
-.rule { display: flex; gap: 12px; align-items: center; margin: 16px 27px 0; padding: 10px 12px; border-radius: 9px; background: var(--light); color: #194b42; }
-.rule-mark { flex: 0 0 auto; padding: 4px 7px; border-radius: 5px; background: #cce4da; font-weight: 700; }
-.rule p { margin: 0; font-size: .92rem; }
+    .route { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 0; list-style: none; margin-bottom: 12px; }
+    .route li {
+      display: flex; align-items: center; gap: 6px; min-height: 41px;
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+      background: #182740; color: var(--subtle); font-size: .76rem; font-weight: 750;
+    }
+    .route li span { color: var(--subtle); font: 750 .74rem ui-monospace, monospace; }
+    .route li[aria-current] { border-color: var(--gold); color: var(--gold); background: #3a3229; }
+    .route li[data-cleared="true"] { border-color: #4d9f91; color: var(--mint); }
+    .route li[aria-current] span, .route li[data-cleared="true"] span { color: inherit; }
 
-form { padding: 18px 27px 23px; }
-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-legend { padding: 0; font-size: 1.08rem; font-weight: 700; }
-#allocation-hint { margin: 4px 0 12px; color: var(--muted); font-size: .92rem; }
-.options { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 7px; }
-.option { position: relative; }
-.option input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.option span { display: grid; place-items: center; min-height: 44px; padding: 4px 2px; border: 1px solid #c9dad4; border-radius: 7px; background: #fbfdfc; font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.option input:hover + span { border-color: var(--green); }
-.option input:checked + span { background: var(--green); color: #fff; border-color: var(--green); }
-.option input:focus-visible + span { outline: 3px solid #087b71; outline-offset: 2px; }
-fieldset:disabled .option input { cursor: default; }
+    .board { overflow: hidden; background: var(--panel); border: 1px solid var(--border); border-radius: 17px; box-shadow: 0 14px 35px #07101f70; }
+    .scene {
+      display: grid; grid-template-columns: 75px minmax(0, 1fr); align-items: center; gap: 14px;
+      padding: 14px 17px; min-height: 103px; border-bottom: 1px solid var(--border);
+      background: linear-gradient(115deg, #3a3e57, #233751 58%, #243754);
+    }
+    .scene[data-stage="1"] { background: linear-gradient(115deg, #233e4d, #253954 56%, #263855); }
+    .scene[data-stage="2"] { background: linear-gradient(115deg, #35405c, #27354c 58%, #353352); }
+    #peter {
+      display: block; width: 75px; height: 75px; border: 1px solid #e2b971;
+      border-radius: 12px; image-rendering: pixelated; background: #e9aa60;
+    }
+    #peter.celebrate { animation: hop 340ms ease-out; }
+    @keyframes hop { 45% { transform: translateY(-6px); } }
+    .speaker { font-size: .72rem; line-height: 1; font-weight: 850; color: var(--gold); letter-spacing: .105em; text-transform: uppercase; margin-bottom: 6px; }
+    .speech { font-size: clamp(.86rem, 3.7vw, 1.03rem); line-height: 1.42; font-weight: 540; }
 
-.split { margin-top: 15px; }
-.split-bar { display: flex; height: 8px; background: var(--taxable); border-radius: 99px; overflow: hidden; }
-.split-bar span { background: var(--green); width: 0; transition: width .2s ease; }
-.split-labels { display: flex; align-items: start; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; margin-top: 7px; color: var(--muted); font-size: .85rem; }
-.split-labels strong { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.legend-key { display: inline-block; vertical-align: .05em; width: .62em; height: .62em; border-radius: 50%; margin-right: 4px; background: var(--green); }
-.legend-key.taxable { background: #7d9fa0; }
-.primary, .secondary { min-height: 44px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--green); font-weight: 700; }
-.primary { color: #fff; background: var(--green); }
-.primary:hover { background: var(--green-dark); }
-.primary:disabled { background: #e0eae6; color: #47635a; border-color: #e0eae6; cursor: default; }
-.secondary { color: var(--green); background: #fff; }
-.secondary:hover { background: #eff7f3; }
-#check { margin-top: 16px; }
+    .mission { padding: 15px 17px 17px; }
+    h2 { font-size: clamp(1.17rem, 5.2vw, 1.52rem); line-height: 1.16; letter-spacing: -.025em; }
+    .prompt { color: var(--subtle); margin: 6px 0 10px; font-size: .91rem; line-height: 1.4; }
+    .choices { display: grid; gap: 7px; }
+    .choice {
+      display: grid; grid-template-columns: 25px 1fr auto; align-items: center; gap: 9px; width: 100%; min-height: 49px;
+      border: 1px solid #586c8a; border-radius: 9px; background: #243751; color: #f7f9ff;
+      padding: 7px 9px; text-align: left; transition: background .16s, border-color .16s, transform .16s;
+    }
+    .choice:not(:disabled):hover { border-color: var(--gold); background: #344666; transform: translateY(-1px); }
+    .choice-key {
+      display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: #192941;
+      color: var(--subtle); font: 800 .76rem ui-monospace, monospace; border: 1px solid #536785;
+    }
+    .choice-name { font-weight: 800; white-space: nowrap; }
+    .choice-metrics { color: #d9e4f4; font-size: .77rem; font-variant-numeric: tabular-nums; text-align: right; }
+    .choice[data-state="correct"] { border-color: var(--mint); background: #194a49; }
+    .choice[data-state="miss"] { border-color: var(--orange); background: #4a352d; }
+    .choice[data-state="correct"] .choice-key { color: var(--mint); }
+    .choice[data-state="miss"] .choice-key { color: var(--orange); }
+    .choice:not([data-state]):disabled { opacity: .67; }
 
-.feedback { padding: 1px 27px 22px; }
-.feedback h3 { margin: 0 0 12px; font-size: 1.25rem; }
-.metrics, .final-rounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.metrics > div, .final-rounds > div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #f5f9f7; }
-.metrics > div[data-failed='true'] { background: #fcf3ef; border-color: #ecd8cf; color: var(--fail); }
-.metrics p, .final-rounds p { font-size: .88rem; font-weight: 700; margin: 0; }
-.metrics strong, .final-rounds strong { display: block; margin-top: 1px; font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.2; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
-.metrics small { font-size: .83rem; }
-#explanation { margin: 13px 0 6px; }
-.benchmark { margin: 0 0 13px; color: var(--muted); }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-details { margin-top: 14px; }
-summary { font-size: .92rem; color: var(--green-dark); font-weight: 700; cursor: pointer; padding: 4px 0; }
-table { width: 100%; border-collapse: collapse; margin-top: 7px; font-size: .88rem; font-variant-numeric: tabular-nums; }
-th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
-thead th:first-child, tbody th { text-align: left; }
-tbody th { font-weight: 600; }
-tr[data-best='true'] { background: var(--light); }
+    .feedback { margin-top: 11px; padding: 10px 0 0; border-top: 1px solid var(--border); }
+    .feedback h3 { font-size: 1rem; color: var(--mint); }
+    .feedback[data-miss="true"] h3 { color: var(--orange); }
+    .feedback p { font-size: .86rem; color: #e0e8f7; line-height: 1.43; margin: 3px 0 9px; }
+    .primary {
+      padding: 8px 14px; min-height: 42px; border: 1px solid var(--gold); border-radius: 8px;
+      background: var(--gold); color: #211d23; font-size: .92rem; font-weight: 850;
+    }
+    .primary:hover { background: #ffe1a5; }
 
-.completion { padding: 24px 27px; }
-.final-rounds { margin-top: 13px; }
-.completion .primary { margin-top: 4px; }
-.method { margin: 14px 0 0; padding-inline: 3px; color: var(--muted); }
-.method p { font-size: .91rem; margin: 7px 0; }
+    .finish { text-align: center; padding: 24px 17px; }
+    .finish .stars { color: var(--gold); letter-spacing: .23em; font-size: 2.4rem; line-height: 1; margin-bottom: 10px; }
+    .finish .final-score { margin: 6px 0 14px; font-size: 1rem; color: var(--subtle); }
+    .recap { text-align: left; padding: 0; list-style: none; display: grid; gap: 6px; margin-bottom: 14px; }
+    .recap li { background: #243751; border-radius: 7px; padding: 8px 10px; font-size: .88rem; line-height: 1.42; color: #e0e8f7; }
+    .recap strong { color: var(--mint); }
 
-@media (max-width: 660px) {
-  .options { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-}
+    .method { color: var(--subtle); font-size: .82rem; margin-top: 12px; }
+    .method summary { cursor: pointer; color: #e3eafa; font-weight: 700; }
+    .method p { margin: 8px 0 0; line-height: 1.5; }
 
-@media (max-width: 500px) {
-  main { padding: 23px 15px 30px; }
-  .masthead-inner { padding-inline: 15px; }
-  .round-banner, form, .feedback, .completion { padding-inline: 15px; }
-  .round-banner { gap: 13px; padding-block: 17px; }
-  .round-banner p:last-child { font-size: .83rem; }
-  .rule { margin-inline: 15px; }
-  .options { gap: 5px; }
-  .option span { font-size: .82rem; }
-  .split-labels { font-size: .79rem; }
-}
-
-@media (max-width: 350px) {
-  .options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .round-banner h2 { font-size: 1.18rem; }
-  th, td { padding-inline: 4px; font-size: .82rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .split-bar span { transition: none; }
-}
-
-</style>
-  
-  
+    @media (max-width: 375px) {
+      .wrap { width: calc(100% - 24px); padding-top: 17px; }
+      .scene { grid-template-columns: 57px minmax(0, 1fr); padding: 11px; gap: 10px; }
+      #peter { width: 57px; height: 57px; }
+      .mission { padding: 13px 11px; }
+      .route li { padding-inline: 6px; }
+      .choice { gap: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
 </head>
 <body>
-  <header class="masthead">
-    <div class="masthead-inner">
-      <span class="brand">Retirement Decision Lab</span>
-      <span class="course-label">MGT 219</span>
+  <main class="wrap">
+    <div class="hud">
+      <p>MGT 219 · 3 missions · ~60 seconds</p>
+      <div class="score" id="score" aria-live="polite">★ 0 / 3</div>
     </div>
-  </header>
+    <h1>Peter’s Retirement Quest</h1>
 
-  <main>
-    <div class="intro">
-      <h1>Allocation Challenge</h1>
-      <p>Split a monthly take-home savings budget between a traditional 401(k) and a taxable account. Find the eligible split with the fewest retirement spending shortfalls.</p>
-    </div>
+    <ol class="route" aria-label="Mission progress">
+      <li aria-current="step"><span>1</span> Paycheck</li>
+      <li><span>2</span> Budget cut</li>
+      <li><span>3</span> Cash reserve</li>
+    </ol>
 
-    <section class="game" id="game" aria-labelledby="round-title">
-      <div class="round-banner">
+    <section class="board" id="play" aria-labelledby="mission-title">
+      <div class="scene" id="scene" data-stage="0">
+        <canvas id="peter" width="32" height="32" aria-hidden="true"></canvas>
         <div>
-          <p class="round-label" id="round-label">Round 1 of 2</p>
-          <h2 id="round-title" tabindex="-1">Baseline</h2>
-          <p id="round-context">All splits use the same starting assumptions.</p>
-        </div>
-        <div class="budget">
-          <strong id="budget-amount">$1,000</strong>
-          <span>monthly savings</span>
+          <p class="speaker">Peter</p>
+          <p class="speech" id="speech"></p>
         </div>
       </div>
-
-      <div class="rule">
-        <div class="rule-mark" id="rule-mark" aria-hidden="true">≥95%</div>
-        <p id="liquidity-rule">At age 40, reach $25,000 in after-tax taxable savings on at least 95% of paths.</p>
+      <div class="mission">
+        <h2 id="mission-title" tabindex="-1"></h2>
+        <p class="prompt" id="prompt"></p>
+        <div class="choices" id="choices" role="group" aria-labelledby="mission-title" aria-describedby="prompt"></div>
+        <section class="feedback" id="feedback" aria-labelledby="feedback-title" hidden>
+          <h3 id="feedback-title" tabindex="-1"></h3>
+          <p id="explanation"></p>
+          <button class="primary" id="advance" type="button">Next mission</button>
+        </section>
       </div>
-
-      <form id="allocation-form">
-        <fieldset id="choices" aria-describedby="allocation-hint">
-          <legend>401(k) share of the budget</legend>
-          <p id="allocation-hint">Choose a share. The rest goes to the taxable account.</p>
-          <div id="options" class="options"></div>
-        </fieldset>
-        <div class="split" id="split" hidden>
-          <div class="split-bar" aria-hidden="true"><span id="split-401"></span></div>
-          <div class="split-labels">
-            <span><i class="legend-key" aria-hidden="true"></i>401(k) budget cost <strong id="split-cost"></strong></span>
-            <span><i class="legend-key taxable" aria-hidden="true"></i>Taxable contribution <strong id="split-taxable"></strong></span>
-          </div>
-        </div>
-        <button class="primary" type="submit" id="check" disabled>Check allocation</button>
-      </form>
-
-      <section class="feedback" id="feedback" aria-labelledby="feedback-title" hidden>
-        <h3 id="feedback-title" tabindex="-1"></h3>
-        <div class="metrics">
-          <div id="liquidity-stat">
-            <p>Liquidity hit rate</p>
-            <strong id="liquidity-rate"></strong>
-            <small id="liquidity-count"></small>
-          </div>
-          <div>
-            <p>Spending shortfall</p>
-            <strong id="shortfall-rate"></strong>
-            <small id="shortfall-count"></small>
-          </div>
-        </div>
-        <p id="explanation"></p>
-        <p class="benchmark" id="benchmark"></p>
-        <div class="actions">
-          <button class="primary" type="button" id="advance">Try the $800 budget</button>
-          <button class="secondary" type="button" id="retry">Try another split</button>
-        </div>
-        <details id="compare">
-          <summary>Compare all 11 splits</summary>
-          <table>
-            <caption class="sr-only">Allocation results for the monthly savings budget</caption>
-            <thead><tr><th scope="col">401(k) share</th><th scope="col">Liquidity</th><th scope="col">Shortfall</th><th scope="col">Eligible</th></tr></thead>
-            <tbody id="comparison-rows"></tbody>
-          </table>
-        </details>
-      </section>
-      <noscript><p>This activity requires JavaScript to check allocations.</p></noscript>
+      <noscript><p class="mission">Turn on JavaScript to play.</p></noscript>
     </section>
 
-    <section class="game completion" id="completion" aria-labelledby="completion-title" hidden>
-      <h2 id="completion-title" tabindex="-1">What changed?</h2>
-      <div class="final-rounds" id="final-rounds"></div>
-      <p id="takeaway"></p>
-      <div class="actions">
-        <button class="primary" id="bonus" type="button">Try the 99% liquidity bonus</button>
-        <button class="secondary" id="restart" type="button">Play again</button>
-      </div>
+    <section class="board finish" id="finish" aria-labelledby="finish-title" hidden>
+      <p class="stars" id="stars" aria-hidden="true"></p>
+      <h2 id="finish-title" tabindex="-1">Peter’s plan is ready</h2>
+      <p class="final-score" id="final-score"></p>
+      <ul class="recap" id="recap"></ul>
+      <button class="primary" id="restart" type="button">Play again</button>
     </section>
 
     <details class="method">
-      <summary>How the model scores a split</summary>
-      <p id="method-details"></p>
-      <p>Set the allocation, screen for liquidity, then rank eligible choices by the chance of missing spending through age 95. Break a tie using higher median after-tax wealth at age 95. Dollar outcomes use 2026 purchasing power.</p>
-      <p>MGT 219 · Decision variables and constraints (Ch. 2), one-way what-if (Ch. 4) and simulation (Ch. 12).</p>
+      <summary>Model behind the game</summary>
+      <p id="method"></p>
+      <p>In the full model, compare eleven 401(k) shares from 0% to 100% under the same market paths. Screen for liquidity first. Rank eligible shares by spending shortfalls through age 95. An exact tie goes to the higher median real after-tax wealth at age 95.</p>
     </details>
   </main>
-<script>
-// Generated from data/presentation_results.json by build-challenge-data.py.
-// Candidate rows: 401(k) share %, liquidity hits, spending shortfalls, median real wealth at 95.
-const challengeData = {"paths":5000,"liquidityMinimum":4750,"liquidityAge":40,"liquidityDollars":25000,"endAge":95,"seed":219,"block":12,"firstMonth":"1926-01","lastMonth":"2026-06","sourceCommit":"3c81411ef3076fa2a14d29f5ca7c38d98a0193f4","rounds":[{"budget":1000,"candidates":[[0,5000,370,7617900],[10,5000,298,9265489],[20,5000,228,10818936],[30,4999,208,11473003],[40,4998,201,11681702],[50,4997,196,11912475],[60,4981,190,12137549],[70,4875,183,12358378],[80,4008,177,12600247],[90,515,175,12819604],[100,0,169,13024837]]},{"budget":800,"candidates":[[0,5000,588,5540205],[10,5000,448,6759629],[20,4999,369,7997979],[30,4998,308,9186852],[40,4996,306,9372126],[50,4981,301,9557239],[60,4914,295,9748778],[70,4552,289,9912889],[80,2811,284,10062799],[90,150,275,10243427],[100,0,266,10435417]]}]};
 
-</script>
-<script>
-(() => {
-  'use strict';
+  <script>
+    'use strict';
 
-  const get = id => document.getElementById(id);
-  const { paths, liquidityMinimum, liquidityAge, liquidityDollars, endAge, seed, block, firstMonth, lastMonth } = challengeData;
-  const integer = new Intl.NumberFormat('en-US');
-  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-  const rate = new Intl.NumberFormat('en-US', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const count = n => integer.format(n);
-  const usd = n => money.format(n);
-  const pct = n => rate.format(n / paths);
-  const cutoff = n => `${Math.round(n / paths * 100)}%`;
-  const roundTitles = ['Baseline', 'Lower savings', 'Higher liquidity requirement'];
-  const rounds = challengeData.rounds.map(({ budget, candidates }, index) => ({
-    title: roundTitles[index],
-    budget,
-    minimum: liquidityMinimum,
-    candidates: candidates.map(([share, liquid, shortfall, terminal]) => ({ share, liquid, shortfall, terminal })),
-  }));
-  const bonusMinimum = Math.ceil(paths * .99);
-  rounds.push({ ...rounds[1], minimum: bonusMinimum, title: roundTitles[2] });
+    // Counts and median real after-tax wealth come from the saved $800 historical run in
+    // Retirement Decision Lab, dist/data/presentation_results.json. All shares use the same paths.
+    const caseData = {
+      paths: 5000, seed: 219, monthsPerBlock: 12, observations: 1206,
+      liquidityAge: 40, liquidityDollars: 25000, endAge: 95,
+      baseBudget: 1000, baseShare: 70, reducedBudget: 800, workTax: .22, monthlyMatch: 300,
+      candidates: [
+        // 401(k) share %, liquidity hits, spending shortfalls, median real wealth at 95
+        [0, 5000, 588, 5540205], [10, 5000, 448, 6759629], [20, 4999, 369, 7997979],
+        [30, 4998, 308, 9186852], [40, 4996, 306, 9372126], [50, 4981, 301, 9557239],
+        [60, 4914, 295, 9748778], [70, 4552, 289, 9912889], [80, 2811, 284, 10062799],
+        [90, 150, 275, 10243427], [100, 0, 266, 10435417],
+      ].map(([share, liquid, shortfall, median]) => ({ share, liquid, shortfall, median })),
+    };
 
-  let roundIndex = 0;
-  let selection = null;
-  let attemptedBonus = false;
+    const byId = id => document.getElementById(id);
+    const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    const cents = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const counts = new Intl.NumberFormat('en-US');
+    const percentage = n => (n / caseData.paths * 100).toFixed(2) + '%';
+    const split = row => `${row.share}/${100 - row.share}`;
+    const takeHomeCost = caseData.baseBudget * caseData.baseShare / 100;
+    const employeeContribution = takeHomeCost / (1 - caseData.workTax);
 
-  function bestFor(round) {
-    return round.candidates.filter(row => row.liquid >= round.minimum)
-      .sort((a, b) => a.shortfall - b.shortfall || b.terminal - a.terminal)[0];
-  }
+    const missions = [
+      {
+        title: 'Find Peter’s 401(k) deposit',
+        speech: `I save ${money.format(caseData.baseBudget)} a month from take-home pay. ${caseData.baseShare}% goes toward my 401(k), and my working tax rate is ${caseData.workTax * 100}%.`,
+        prompt: 'How much goes into Peter’s 401(k) before the employer match?',
+        options: [takeHomeCost, employeeContribution, employeeContribution + caseData.monthlyMatch],
+        correct: 1,
+      },
+      {
+        title: 'Save the plan after a budget cut',
+        speech: `My budget drops to ${money.format(caseData.reducedBudget)} a month. I need ${money.format(caseData.liquidityDollars)} after tax in my taxable account at age ${caseData.liquidityAge} on at least 95% of paths.`,
+        prompt: 'Which eligible 401(k) / taxable split has the lowest shortfall rate?',
+        minimum: .95,
+        shares: [50, 60, 70],
+      },
+      {
+        title: 'Clear a tougher liquidity target',
+        speech: `I still save ${money.format(caseData.reducedBudget)} a month. This time I need the same cash reserve on at least 99% of paths.`,
+        prompt: 'Which 401(k) / taxable split now has the lowest eligible shortfall rate?',
+        minimum: .99,
+        shares: [40, 50, 60],
+      },
+    ];
 
-  function renderRound(index, moveFocus = true) {
-    roundIndex = index;
-    selection = null;
-    const round = rounds[index];
-    get('completion').hidden = true;
-    get('game').hidden = false;
-    get('feedback').hidden = true;
-    get('compare').open = false;
-    get('split').hidden = true;
-    get('choices').disabled = false;
-    get('check').disabled = true;
-    get('check').hidden = false;
-    get('round-label').textContent = index < 2 ? `Round ${index + 1} of 2` : 'Bonus round';
-    get('round-title').textContent = round.title;
-    get('round-context').textContent = [
-      'All splits use the same market paths.',
-      `Monthly savings fall by ${usd(rounds[0].budget - rounds[1].budget)}. All other inputs stay fixed.`,
-      `Same ${usd(round.budget)} budget and market paths. Raise the minimum hit rate.`,
-    ][index];
-    get('budget-amount').textContent = usd(round.budget);
-    get('rule-mark').textContent = `≥${cutoff(round.minimum)}`;
-    get('liquidity-rule').textContent = `At age ${liquidityAge}, reach ${usd(liquidityDollars)} in after-tax taxable savings on at least ${cutoff(round.minimum)} of paths.`;
-    get('options').innerHTML = round.candidates.map(({ share }) => `
-      <label class="option"><input type="radio" name="share" value="${share}" required><span>${share}%</span></label>
-    `).join('');
-    get('advance').textContent = index === 0 ? `Try the ${usd(rounds[1].budget)} budget` : 'See what changed';
-    if (moveFocus) get('round-title').focus();
-  }
-
-  function revealSelection(event) {
-    if (event.target.name !== 'share') return;
-    selection = Number(event.target.value);
-    const budget = rounds[roundIndex].budget;
-    const cost = budget * selection / 100;
-    get('split-401').style.width = `${selection}%`;
-    get('split-cost').textContent = usd(cost);
-    get('split-taxable').textContent = usd(budget - cost);
-    get('split').hidden = false;
-    get('check').disabled = false;
-  }
-
-  function showFeedback(event) {
-    event.preventDefault();
-    if (selection === null) return;
-
-    const round = rounds[roundIndex];
-    const best = bestFor(round);
-    const chosen = round.candidates.find(row => row.share === selection);
-    const eligible = chosen.liquid >= round.minimum;
-    const won = chosen.share === best.share;
-    if (roundIndex === 2) attemptedBonus = true;
-
-    get('feedback-title').textContent = won ? 'Best eligible split' : eligible ? 'Eligible split' : 'Below the liquidity minimum';
-    get('liquidity-stat').dataset.failed = String(!eligible);
-    get('liquidity-rate').textContent = pct(chosen.liquid);
-    get('liquidity-count').textContent = `${count(chosen.liquid)} of ${count(paths)} paths hit target`;
-    get('shortfall-rate').textContent = pct(chosen.shortfall);
-    get('shortfall-count').textContent = `${count(chosen.shortfall)} of ${count(paths)} paths through age ${endAge}`;
-    if (!eligible) {
-      get('explanation').textContent = `Your ${selection}% split needs ${count(round.minimum - chosen.liquid)} more successful liquidity paths to qualify.`;
-    } else if (won) {
-      get('explanation').textContent = `Your ${selection}% split clears the ${cutoff(round.minimum)} screen and has the fewest shortfalls among eligible splits.`;
-    } else {
-      const gap = chosen.shortfall - best.shortfall;
-      get('explanation').textContent = gap > 0
-        ? `Your ${selection}% split clears the screen. The ${best.share}% split has ${count(gap)} fewer spending shortfalls.`
-        : `Your ${selection}% split ties on shortfalls. The ${best.share}% split has higher median after-tax wealth at age ${endAge}.`;
+    for (const mission of missions.slice(1)) {
+      mission.minimumHits = Math.ceil(mission.minimum * caseData.paths);
+      mission.best = caseData.candidates.filter(row => row.liquid >= mission.minimumHits)
+        .sort((a, b) => a.shortfall - b.shortfall || b.median - a.median)[0];
+      mission.options = mission.shares.map(share => caseData.candidates.find(row => row.share === share));
+      mission.correct = mission.options.indexOf(mission.best);
     }
-    get('benchmark').textContent = `Best eligible split · ${best.share}% to the 401(k) · ${pct(best.liquid)} liquidity · ${pct(best.shortfall)} shortfall.`;
-    get('benchmark').hidden = won;
-    get('comparison-rows').innerHTML = round.candidates.map(row => `
-      <tr data-best="${row.share === best.share}">
-        <th scope="row">${row.share}%${row.share === best.share ? '<span class="sr-only">, best eligible</span>' : ''}</th>
-        <td>${pct(row.liquid)}</td><td>${pct(row.shortfall)}</td><td>${row.liquid >= round.minimum ? 'Yes' : 'No'}</td>
-      </tr>
-    `).join('');
-    get('choices').disabled = true;
-    get('check').hidden = true;
-    get('feedback').hidden = false;
-    get('feedback-title').focus();
-  }
 
-  function finalResult() {
-    const visibleRounds = attemptedBonus ? rounds : rounds.slice(0, 2);
-    get('final-rounds').innerHTML = visibleRounds.map((round, index) => {
-      const best = bestFor(round);
-      return `<div><p>${index === 2 ? `${cutoff(round.minimum)} screen at ` : ''}${usd(round.budget)}/month</p><strong>${best.share}% to 401(k)</strong><p>${pct(best.liquid)} liquidity · ${pct(best.shortfall)} shortfall</p></div>`;
-    }).join('');
+    const route = [...document.querySelectorAll('.route li')];
+    let active = 0;
+    let score = 0;
+    let answered = false;
 
-    const originalBest = bestFor(rounds[0]);
-    const originalBestAtLowerBudget = rounds[1].candidates.find(row => row.share === originalBest.share);
-    const lowerBudgetBest = bestFor(rounds[1]);
-    let takeaway = `At ${usd(rounds[1].budget)}, the original ${originalBest.share}% choice clears the liquidity target on ${pct(originalBestAtLowerBudget.liquid)} of paths. Reapplying the ${cutoff(liquidityMinimum)} screen selects ${lowerBudgetBest.share}%.`;
-    if (attemptedBonus) {
-      const bonusBest = bestFor(rounds[2]);
-      takeaway += ` Raising the screen to ${cutoff(bonusMinimum)} with the same ${usd(rounds[2].budget)} budget selects ${bonusBest.share}%.`;
+    function drawPeter() {
+      const c = byId('peter').getContext('2d');
+      if (!c) return;
+      const rect = (color, x, y, w, h) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+      rect('#e9aa60', 0, 0, 32, 32);
+      rect('#f3c777', 4, 3, 24, 24);
+      rect('#ffdb8e', 7, 5, 18, 19);
+      rect('#24334e', 5, 27, 22, 5);
+      rect('#24334e', 8, 24, 16, 8);
+      rect('#3b5071', 7, 27, 6, 5);
+      rect('#3b5071', 20, 26, 5, 5);
+      rect('#f9fbff', 13, 24, 6, 8);
+      rect('#208b81', 15, 26, 2, 6);
+      rect('#b87858', 13, 20, 6, 5);
+      rect('#e4a57c', 9, 9, 14, 12);
+      rect('#f0b68d', 11, 9, 10, 12);
+      rect('#e4a57c', 8, 14, 2, 4);
+      rect('#e4a57c', 22, 14, 2, 4);
+      rect('#221f29', 9, 7, 14, 5);
+      rect('#221f29', 11, 5, 10, 4);
+      rect('#221f29', 8, 10, 3, 4);
+      rect('#221f29', 21, 9, 3, 5);
+      rect('#51373b', 12, 7, 8, 2);
+      rect('#25243b', 10, 13, 12, 1);
+      rect('#25243b', 10, 14, 5, 3);
+      rect('#25243b', 17, 14, 5, 3);
+      rect('#d7eff0', 11, 14, 3, 2);
+      rect('#d7eff0', 18, 14, 3, 2);
+      rect('#29233b', 12, 15, 1, 1);
+      rect('#29233b', 19, 15, 1, 1);
+      rect('#aa5448', 14, 19, 4, 1);
     }
-    get('takeaway').textContent = takeaway;
-    get('bonus').hidden = attemptedBonus;
-    get('game').hidden = true;
-    get('completion').hidden = false;
-    get('completion-title').focus();
-  }
 
-  get('method-details').textContent = `Every choice uses the same ${count(paths)} simulated paths, drawn in ${block}-month blocks from Shiller data (${firstMonth} to ${lastMonth}) with seed ${seed}. The decision uses the 11 shares on the grid in 10-percentage-point steps.`;
-  get('options').addEventListener('change', revealSelection);
-  get('allocation-form').addEventListener('submit', showFeedback);
-  get('advance').addEventListener('click', () => roundIndex === 0 ? renderRound(1) : finalResult());
-  get('retry').addEventListener('click', () => {
-    get('choices').disabled = false;
-    get('check').hidden = false;
-    get('feedback').hidden = true;
-    get('compare').open = false;
-    get('options').querySelector(':checked')?.focus();
-  });
-  get('bonus').addEventListener('click', () => renderRound(2));
-  get('restart').addEventListener('click', () => {
-    attemptedBonus = false;
-    renderRound(0);
-  });
-  renderRound(0, false);
-})();
+    function renderMission(index, focus = true) {
+      active = index;
+      answered = false;
+      const mission = missions[active];
+      byId('finish').hidden = true;
+      byId('play').hidden = false;
+      byId('feedback').hidden = true;
+      byId('scene').dataset.stage = String(active);
+      byId('peter').classList.remove('celebrate');
+      byId('speech').textContent = mission.speech;
+      byId('mission-title').textContent = mission.title;
+      byId('prompt').textContent = mission.prompt;
+      route.forEach((step, i) => {
+        step.dataset.cleared = String(i < active);
+        if (i === active) step.setAttribute('aria-current', 'step');
+        else step.removeAttribute('aria-current');
+      });
+      byId('choices').replaceChildren(...mission.options.map((option, i) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'choice';
+        const label = typeof option === 'number' ? cents.format(option) : split(option);
+        const metrics = typeof option === 'number' ? '' : `${percentage(option.liquid)} liquid · ${percentage(option.shortfall)} shortfall`;
+        button.innerHTML = `<span class="choice-key" aria-hidden="true">${String.fromCharCode(65 + i)}</span><span class="choice-name">${label}</span><span class="choice-metrics">${metrics}</span>`;
+        button.addEventListener('click', () => choose(i));
+        return button;
+      }));
+      if (focus) byId('mission-title').focus();
+    }
 
-</script>
+    function choose(index) {
+      if (answered) return;
+      answered = true;
+      const mission = missions[active];
+      const correct = index === mission.correct;
+      if (correct) {
+        score++;
+        byId('score').textContent = `★ ${score} / ${missions.length}`;
+        byId('peter').classList.add('celebrate');
+      }
+      [...byId('choices').children].forEach((button, i) => {
+        button.disabled = true;
+        if (i === mission.correct) button.dataset.state = 'correct';
+        else if (i === index) button.dataset.state = 'miss';
+      });
+
+      let heading = correct ? '+1 star · Peter clears the mission' : 'Peter can improve this choice';
+      let explanation;
+      if (active === 0) {
+        explanation = `${money.format(takeHomeCost)} ÷ ${(1 - caseData.workTax).toFixed(2)} = ${cents.format(employeeContribution)} in employee contributions. The employer adds ${money.format(caseData.monthlyMatch)} separately.`;
+      } else {
+        const selected = mission.options[index];
+        const { best, minimumHits } = mission;
+        if (selected.liquid < minimumHits) heading = 'Peter falls below the liquidity target';
+        explanation = `${split(best)} clears the screen on ${counts.format(best.liquid)} of ${counts.format(caseData.paths)} paths and has ${counts.format(best.shortfall)} shortfalls (${percentage(best.shortfall)}), the fewest among eligible choices.`;
+        if (selected.liquid < minimumHits) explanation = `${split(selected)} clears only ${percentage(selected.liquid)}. ` + explanation;
+      }
+      byId('feedback').dataset.miss = String(!correct);
+      byId('feedback-title').textContent = heading;
+      byId('explanation').textContent = explanation;
+      byId('advance').textContent = active + 1 === missions.length ? 'See Peter’s plan' : 'Next mission';
+      byId('feedback').hidden = false;
+      byId('feedback-title').focus();
+    }
+
+    function finish() {
+      byId('play').hidden = true;
+      for (const step of route) {
+        step.removeAttribute('aria-current');
+        step.dataset.cleared = 'true';
+      }
+      byId('finish').hidden = false;
+      byId('stars').textContent = '★'.repeat(score) + '☆'.repeat(missions.length - score);
+      byId('finish-title').textContent = score === missions.length ? 'Peter’s plan is ready' : 'Peter adjusted his plan';
+      byId('final-score').textContent = `${score} of ${missions.length} stars earned`;
+      byId('recap').innerHTML = `
+        <li><strong>${cents.format(employeeContribution)}</strong> goes into Peter’s 401(k) before the employer match.</li>
+        <li><strong>${split(missions[1].best)}</strong> leads at ${money.format(caseData.reducedBudget)} with a 95% liquidity screen.</li>
+        <li><strong>${split(missions[2].best)}</strong> leads at the same budget with a 99% liquidity screen.</li>`;
+      byId('finish-title').focus();
+    }
+
+    byId('advance').addEventListener('click', () => {
+      if (!answered) return;
+      if (active + 1 === missions.length) finish();
+      else renderMission(active + 1);
+    });
+    byId('restart').addEventListener('click', () => {
+      score = 0;
+      byId('score').textContent = `★ 0 / ${missions.length}`;
+      renderMission(0);
+    });
+    byId('method').textContent = `The game uses a saved run with ${counts.format(caseData.paths)} shared market paths, seed ${caseData.seed}, and ${caseData.monthsPerBlock}-month blocks. The source sample has ${counts.format(caseData.observations)} Shiller months from January 1926 through June 2026. Amounts use 2026 dollars. Shares refer to the take-home budget.`;
+    drawPeter();
+    renderMission(0, false);
+  </script>
 </body>
 </html>
