@@ -71,7 +71,7 @@ window.PORTFOLIO_CONTENT = {
         title: "A cross-functional operator with a technical research foundation.",
         paragraphs: [
           "I’m pursuing an MBA at UC Riverside with concentrations in operations and supply chain management and accounting.",
-          "With a background in computer science, I’ve built automation and analytics tools for engineering, procurement, logistics, and inventory at HPE and d-Matrix.",
+          "Supported supply chain operations and analysis.",
           "At UCR’s INSPIRE Lab and BEDLab, I study how simulation and AI can support decisions under uncertainty. I also use customer interviews to test product and commercialization assumptions."
         ],
         focus: [
@@ -226,7 +226,7 @@ window.PORTFOLIO_CONTENT = {
             "period": "2026",
             "employment": "Intern",
             "department": "Operations and supply chain",
-            "summary": "Helped roll out a centralized shipment workflow from data standardization through user acceptance testing and training. Built SQL, API, and Power BI tools to track shipment exceptions and freight spend, and piloted computer-vision serial capture for inventory counts.",
+            "summary": "Supported supply chain operations and analysis.",
             "tools": [
               "SQL & APIs",
               "Power BI",
@@ -1049,7 +1049,7 @@ window.PORTFOLIO_CONTENT = {
         title: "商業營運與技術系統整合背景。",
         paragraphs: [
           "我在加州大學河濱分校攻讀 MBA，專攻營運與供應鏈管理及會計。",
-          "我有資訊工程背景，曾在 HPE 與 d-Matrix 開發自動化及資料分析工具，支援工程驗證、採購、物流與庫存管理。",
+          "支援供應鏈營運與分析。",
           "我在 UCR 的 INSPIRE Lab 與 BEDLab 研究如何用模擬和 AI 支援不確定情境下的決策，也透過客戶訪談驗證產品與商業化假設。"
         ],
         focus: [
@@ -1204,7 +1204,7 @@ window.PORTFOLIO_CONTENT = {
             "period": "2026",
             "employment": "實習",
             "department": "營運與供應鏈",
-            "summary": "協助集中式出貨流程上線，涵蓋資料標準化、使用者驗收測試與培訓。用 SQL、API 與 Power BI 追蹤物流異常及運費，並試行電腦視覺序號擷取，支援庫存盤點。",
+            "summary": "支援供應鏈營運與分析。",
             "tools": [
               "SQL 與 API",
               "Power BI",

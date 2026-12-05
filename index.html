@@ -1,117 +1,56 @@
 <!doctype html>
-<html lang="zh-Hant">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#14213d" />
-    <meta
-      name="description"
-      content="方方/Sammy 的雙語個人履歷與作品集網站。"
-    />
-    <title>Sammy</title>
-    <link rel="icon" type="image/png" sizes="32x32" href="./assets/duck-favicon-32.png" />
-    <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/duck-favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-    <link rel="stylesheet" href="./styles.css?v=b64110a1504a" />
-  </head>
-  <body>
-    <a class="skip-link" href="#resume">跳至主要內容 / Skip to content</a>
-    <header class="site-header">
-      <div class="top-strip">
-        <a class="top-email" href="mailto:yfang097@ucr.edu" data-top-email>
-          <span>yfang097@ucr.edu</span>
-        </a>
-        <div class="top-links" data-social-links>
-          <a href="https://www.linkedin.com/in/yung-sian-fang/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
-          <a href="https://github.com/SammyFang" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GH</a>
-        </div>
+<html lang="zh-Hant" data-entry-locale="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="方雍憲的研究與作品集。研究零售定價與供應鏈風險，並透過客戶訪談與實地測試評估新產品構想。">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="theme-color" content="#dce9f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#203a51" media="(prefers-color-scheme: dark)">
+  <title>方雍憲｜研究與作品集</title>
+  <link rel="canonical" href="https://sammyfang.tw/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://sammyfang.tw/zh/">
+  <link rel="alternate" hreflang="en" href="https://sammyfang.tw/en/">
+  <link rel="alternate" hreflang="x-default" href="https://sammyfang.tw/">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="方雍憲｜研究與作品集">
+  <meta property="og:description" content="方雍憲的研究與作品集。研究零售定價與供應鏈風險，並透過客戶訪談與實地測試評估新產品構想。">
+  <meta property="og:url" content="https://sammyfang.tw/">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://sammyfang.tw/portfolio-v2/images/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="方雍憲">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="./portfolio-v2/favicon.svg">
+  <link rel="apple-touch-icon" href="./portfolio-v2/apple-touch-icon.png">
+  <link rel="stylesheet" href="./portfolio-v2/site.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://sammyfang.tw/","mainEntity":{"@type":"Person","name":"方雍憲","alternateName":"Yung Sian (Sammy) Fang","url":"https://sammyfang.tw/","sameAs":["https://www.linkedin.com/in/yung-sian-fang/","https://github.com/SammyFang","https://orcid.org/0009-0007-9786-2684","https://scholar.google.com/citations?user=VqA6DO8AAAAJ&hl=en"]}}</script>
+  <script src="./portfolio-v2/site.js" defer></script>
+</head>
+<body>
+  <div id="sf-open">
+    <div class="sp3-site" lang="zh-Hant">
+      <div class="sp3-canvas">
+        <main class="site-static-intro" id="skip-main">
+          <h1>方雍憲</h1>
+          <p>方雍憲的研究與作品集。研究零售定價與供應鏈風險，並透過客戶訪談與實地測試評估新產品構想。</p>
+          <nav aria-label="語言">
+            <a href="./zh/index.html" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>
+            <a href="./en/index.html" hreflang="en" lang="en">English</a>
+          </nav>
+          <a href="./assets/yung-sian-fang-public-resume.pdf?v=39079082ef98" hreflang="en">閱讀英文履歷 PDF</a>
+          <a href="mailto:yfang097@ucr.edu">yfang097@ucr.edu</a>
+        </main>
       </div>
-      <div class="nav-bar">
-        <a class="brand" href="#home" data-brand aria-label="Back to top"><span>Sammy</span> <strong>Fang</strong></a>
-        <nav id="primary-navigation" class="desktop-nav" data-nav aria-label="Primary navigation">
-          <a href="#home">首頁</a>
-          <a href="#resume">關於</a>
-          <a href="#contact">聯絡</a>
-        </nav>
-        <div class="header-actions">
-          <button class="language-button" type="button" data-lang-toggle>EN</button>
-          <button class="icon-button" type="button" data-theme-toggle aria-label="Toggle theme">
-            <span aria-hidden="true">◐</span>
-          </button>
-          <button
-            class="menu-button"
-            type="button"
-            data-menu-toggle
-            aria-controls="primary-navigation"
-            aria-expanded="false"
-          >
-            <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span data-menu-label>選單</span>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <main id="main-content" data-app>
-      <section class="hero fallback-hero" id="home" style="--hero-bg: url('./assets/ucr-profile-backdrop.webp')">
-        <span class="hero-glow" aria-hidden="true"></span>
-        <div class="hero-inner">
-          <div class="hero-copy">
-            <p class="hero-kicker">策略規劃 · 供應鏈分析 · 人工智慧系統</p>
-            <h1>方方 / Sammy</h1>
-            <p>聚焦策略採購、採購營運、自動化工程、人工智慧研究與產品導向分析。</p>
-          </div>
-          <figure class="hero-photo">
-            <img
-              src="./assets/ucr-profile-768.webp"
-              srcset="./assets/ucr-profile-480.webp 480w, ./assets/ucr-profile-768.webp 768w, ./assets/ucr-profile-960.webp 960w"
-              sizes="(max-width: 640px) calc(100vw - 28px), (max-width: 900px) 380px, 390px"
-              width="960"
-              height="1200"
-              alt="Yung-Sian (Sammy) Fang"
-              fetchpriority="high"
-              decoding="async"
-            />
-          </figure>
-        </div>
-      </section>
-      <section class="plain-section" id="resume">
-        <div class="resume-layout">
-          <div class="resume-main">
-            <div class="section-title"><h2>關於</h2></div>
-            <div class="about-summary">
-              <p>Yung-Sian (Sammy) Fang 的雙語個人履歷、研究與作品集網站。</p>
-              <a class="resume-file-button" href="./assets/yung-sian-fang-resume.pdf" target="_blank" rel="noopener noreferrer">查看履歷檔案</a>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="plain-section contact-section" id="contact">
-        <div class="single-column visual-section contact-section-inner">
-          <div class="contact-heading">
-            <div class="section-title"><h2>聯絡</h2></div>
-            <p class="contact-intro">可聯繫研究合作、工作坊、演講、產品專案與媒體採訪。</p>
-          </div>
-          <div class="contact-layout fallback-contact">
-            <div class="contact-panel">
-              <a href="mailto:yfang097@ucr.edu"><span>yfang097@ucr.edu</span></a>
-              <a href="https://www.linkedin.com/in/yung-sian-fang/" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span></a>
-            </div>
-          </div>
-          <noscript><p class="fallback-note">JavaScript 未啟用，現顯示基本聯絡與履歷資訊。</p></noscript>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer" data-footer>
-      <span>© 2026 Yung-Sian (Sammy) Fang.</span>
-      <a href="#home">回到頂端</a>
-    </footer>
-    <a class="back-to-top" href="#home" data-back-to-top aria-label="回到頂端" aria-hidden="true" tabindex="-1" title="回到頂端">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5m0 0-6 6m6-6 6 6" /></svg>
-    </a>
-
-    <script src="./data/site-data.js?v=95a5bf99050f"></script>
-    <script src="./script.js?v=2d8a7dffbd57"></script>
-  </body>
+    </div>
+    <button class="preview-back-top" type="button" data-top hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20V5m-6 6 6-6 6 6"/>
+      </svg>
+    </button>
+  </div>
+</body>
 </html>
